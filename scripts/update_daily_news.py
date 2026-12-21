@@ -151,4 +151,15 @@ async def main():
     dropped = merged[MAX_TOTAL_ARTICLES:]
 
     for old in dropped:
-        url = old.get("audioU
+            url = old.get("audioUrl", "")
+        if url.startswith("./audio/auto-"):
+            old_file = ROOT / url.lstrip("./")
+            if old_file.exists():
+                old_file.unlink()
+
+    NEWS_JSON.write_text(json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[DONE] Saved {len(kept)} articles ({len(new_items)} new).")
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
