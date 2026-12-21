@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
+"""
+Fetch latest Japanese news from official public RSS feeds,
+split into short sentences for shadowing practice,
+generate natural Japanese MP3 audio with edge-tts (zero API key),
+and update news.json + audio/*.mp3 in place.
+"""
 import asyncio
 import hashlib
 import html
 import json
+import os
 import re
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -18,6 +25,7 @@ AUDIO_DIR.mkdir(parents=True, exist_ok=True)
 JST = timezone(timedelta(hours=9))
 TODAY_STR = datetime.now(JST).strftime("%Y-%m-%d")
 
+# Official public RSS feeds (no API key required)
 FEEDS = [
     ("NHK NEWS", "主要", "N2", "https://www.nhk.or.jp/rss/news/cat0.xml", "ja-JP-NanamiNeural"),
     ("NHK NEWS", "社会・生活", "N2", "https://www.nhk.or.jp/rss/news/cat1.xml", "ja-JP-KeitaNeural"),
@@ -27,15 +35,20 @@ FEEDS = [
 MAX_NEW_PER_RUN = 4
 MAX_TOTAL_ARTICLES = 30
 
+
 def clean_text(text: str) -> str:
     text = html.unescape(text or "")
     text = re.sub(r"<[^>]+>", "", text)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
 
 def split_short_sentences(text: str) -> list[dict]:
+    """Split Japanese news text into short, readable shadowing chunks."""
     text = clean_text(text)
     if not text:
         return []
+    # Split on full stops first
     raw_parts = re.split(r"(?<=。)", text)
     chunks = []
     for part in raw_parts:
@@ -45,6 +58,7 @@ def split_short_sentences(text: str) -> list[dict]:
         if len(part) <= 38:
             chunks.append(part)
         else:
+            # Further split long clauses on Japanese comma
             sub = re.split(r"(?<=、)", part)
             buf = ""
             for sp in sub:
@@ -58,9 +72,11 @@ def split_short_sentences(text: str) -> list[dict]:
                 chunks.append(buf.strip())
     return [{"time": f"{i + 1:02d}", "jp": c, "zh": ""} for i, c in enumerate(chunks)]
 
+
 def make_id(url: str) -> str:
     h = hashlib.md5(url.encode("utf-8")).hexdigest()[:8]
     return f"auto-{TODAY_STR.replace('-', '')}-{h}"
+
 
 async def synth_mp3(text: str, out_path: Path, voice: str) -> bool:
     try:
@@ -71,14 +87,17 @@ async def synth_mp3(text: str, out_path: Path, voice: str) -> bool:
         print(f"[WARN] TTS failed for {out_path.name}: {e}")
         return False
 
+
 def load_existing() -> list[dict]:
     if not NEWS_JSON.exists():
         return []
     try:
         data = json.loads(NEWS_JSON.read_text(encoding="utf-8"))
         return data if isinstance(data, list) else []
-    except Exception:
+    except Exception as e:
+        print(f"[WARN] Failed reading news.json: {e}")
         return []
+
 
 async def main():
     existing = load_existing()
@@ -150,5 +169,18 @@ async def main():
     kept = merged[:MAX_TOTAL_ARTICLES]
     dropped = merged[MAX_TOTAL_ARTICLES:]
 
+    # Remove old auto-generated MP3 files to keep repository small
     for old in dropped:
-        url = old.get("audioU
+        url = old.get("audioUrl", "")
+        if url.startswith("./audio/auto-"):
+            old_file = ROOT / url.lstrip("./")
+            if old_file.exists():
+                old_file.unlink()
+                print(f"[CLEAN] Removed old audio: {old_file.name}")
+
+    NEWS_JSON.write_text(json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[DONE] Saved {len(kept)} articles to news.json ({len(new_items)} new).")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
