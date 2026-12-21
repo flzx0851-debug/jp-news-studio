@@ -1,0 +1,40 @@
+name: Daily Japanese News & Audio Update
+
+on:
+  schedule:
+    # 每天东京时间 07:00 (UTC 22:00) 自动运行
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install --no-cache-dir feedparser edge-tts
+
+      - name: Fetch latest Japanese news & generate MP3
+        run: python3 scripts/update_daily_news.py
+
+      - name: Commit and push updated news.json & audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news.json audio/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: auto-update daily Japanese news & MP3 ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi
