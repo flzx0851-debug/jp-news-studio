@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本ニュース口語スタジオ｜每日新闻跟读与复述工作台</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#c8102e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="日语新闻口语" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23c8102e'/%3E%3Ctext x='64' y='78' font-family='sans-serif' font-weight='700' font-size='52' text-anchor='middle' fill='%23ffffff'%3E%E6%97%A5N%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23c8102e'/%3E%3Ctext x='64' y='78' font-family='sans-serif' font-weight='700' font-size='52' text-anchor='middle' fill='%23ffffff'%3E%E6%97%A5N%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --card: #ffffff;
+      --ink: #1a1d21;
+      --muted: #646c79;
+      --line: #e5e7eb;
+      --accent: #c8102e;
+    }
+    html, body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "Noto Sans JP", "PingFang SC", "Hiragino Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-jp-serif {
+      font-family: "Noto Serif JP", "Noto Sans JP", serif;
+    }
+    .font-jp {
+      font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+    }
+    .sentence-active {
+      background-color: #fff1f2;
+      border-left: 3px solid #c8102e;
+    }
+    .shadow-soft {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.03);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.2); }
+    }
+    .pitch-phrase {
+      display: inline-flex;
+      align-items: flex-end;
+      flex-wrap: nowrap;
+      margin-right: 0.45rem;
+      margin-bottom: 0.15rem;
+      line-height: 1.35;
+    }
+    .mora {
+      display: inline-block;
+      padding: 0.08rem 0.03rem 0;
+      font-size: 12px;
+      letter-spacing: 0.01em;
+      color: #334155;
+      border-top: 2px solid transparent;
+    }
+    .mora-h {
+      border-top: 2px solid #c8102e;
+      color: #111827;
+      font-weight: 500;
+    }
+    .mora-d {
+      border-top: 2px solid #c8102e;
+      border-right: 2px solid #c8102e;
+      padding-right: 0.09rem;
+      margin-right: 0.04rem;
+      color: #c8102e;
+      font-weight: 700;
+    }
+    .mora-l {
+      border-top: 2px solid transparent;
+      color: #64748b;
+    }
+    .rec-dot {
+      animation: pulse-dot 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#c8102e] text-white flex items-center justify-center shrink-0 font-bold text-sm tracking-tight">
+          日N
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold text-stone-900 truncate">日本ニュース口語スタジオ</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-600">
+              N2 → N1 跟读 &amp; 复述
+            </span>
+          </div>
+          <p class="text-[11px] text-stone-500 truncate">按日期 · 来源 · 文本 · 音视频整理日本电视台新闻与官方播客</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 text-xs text-stone-600 mr-1">
+          <span>已完成</span>
+          <strong id="header-done-count" class="text-stone-900 font-semibold">0</strong>
+          <span>/</span>
+          <span id="header-total-count">6</span>
+        </div>
+        <button id="btn-sync-news" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-xs font-medium text-stone-700 transition" title="从同目录 news.json 拉取最新每日新闻">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">同步新闻</span>
+        </button>
+        <button id="btn-open-import" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-xs font-medium text-stone-700 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">新增新闻</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary View Tabs & Compact Filter Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-stone-100 py-2 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
+      <nav class="flex items-center gap-1 shrink-0" role="tablist" aria-label="视图切换">
+        <button data-view="studio" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-stone-900 text-white">
+          <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+          跟读工作台
+        </button>
+        <button data-view="table" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stone-600 hover:bg-stone-100">
+          <i data-lucide="table" class="w-3.5 h-3.5"></i>
+          表格总览
+        </button>
+        <button data-view="podcasts" class="view-tab px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-stone-600 hover:bg-stone-100">
+          <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+          官方播客源
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0 text-xs">
+        <select id="filter-date" aria-label="按日期筛选" class="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300">
+          <option value="all">全部日期</option>
+        </select>
+        <select id="filter-source" aria-label="按来源筛选" class="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300">
+          <option value="all">全部来源</option>
+        </select>
+        <select id="filter-status" aria-label="按状态筛选" class="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300">
+          <option value="all">全部状态</option>
+          <option value="todo">未练习</option>
+          <option value="practicing">练习中</option>
+          <option value="done">已完成</option>
+        </select>
+        <div class="relative hidden lg:block">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input id="filter-search" type="text" placeholder="搜索标题、关键词…" class="pl-8 pr-3 py-1.5 w-44 rounded-lg border border-stone-200 bg-white text-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+    <!-- VIEW 1: STUDIO -->
+    <section id="view-studio" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Column: News Feed -->
+      <aside class="lg:col-span-4 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-semibold text-stone-500 uppercase tracking-wider">新闻清单</span>
+          <span id="list-count-label" class="text-xs text-stone-500">显示 6 条</span>
+        </div>
+        <div id="news-list" class="space-y-2.5"></div>
+      </aside>
+
+      <!-- Right Column: Active Study Studio -->
+      <div id="studio-detail" class="lg:col-span-8 space-y-4"></div>
+    </section>
+
+    <!-- VIEW 2: TABLE OVERVIEW -->
+    <section id="view-table" class="hidden">
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-soft overflow-hidden">
+        <div class="px-5 py-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-stone-900">新闻汇总表</h2>
+            <p class="text-xs text-stone-500 mt-0.5">按照日期、来源、文本摘要、音视频链接与练习状态统一管理。点击任意行跳转跟读工作台。</p>
+          </div>
+          <button id="btn-export-json" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-xs font-medium text-stone-700 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            导出 JSON
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-stone-50/80 border-b border-stone-200 text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
+                <th class="px-4 py-3 w-28">日期</th>
+                <th class="px-4 py-3 w-36">来源</th>
+                <th class="px-4 py-3">标题与文本摘要</th>
+                <th class="px-4 py-3 w-24">难度</th>
+                <th class="px-4 py-3 w-28">音视频</th>
+                <th class="px-4 py-3 w-28">状态</th>
+              </tr>
+            </thead>
+            <tbody id="table-body" class="divide-y divide-stone-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: OFFICIAL PODCASTS & SOURCES -->
+    <section id="view-podcasts" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-soft p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-base font-bold text-stone-900">日本电视台 &amp; 官方新闻播客源</h2>
+            <p class="text-xs text-stone-500 mt-1">每天通勤或散步时可搭配以下官方音频/新闻台进行影子跟读（Shadowing）。</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium self-start">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+            均为官方真实渠道
+          </span>
+        </div>
+        <div id="podcast-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="bg-stone-900 text-stone-100 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="mic" class="w-4 h-4 text-rose-400"></i>
+            如何发录音给我纠音与改进？
+          </h3>
+          <p class="text-xs text-stone-300 leading-relaxed max-w-2xl">
+            1. 在「跟读工作台」选一条新闻，先听原音并打开逐句朗读做 2–3 遍跟读（shadowing）；<br />
+            2. 用右侧「本地录音练习」录制你的跟读或脱稿复述（可下载音频文件），或直接用手机/微信语音发给我；<br />
+            3. 点「复制纠音提示模板」一起粘贴发送，我会按发音/长短音/促音/语调起伏、停顿断句和更自然的日语表达为你逐项点评。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Import News Modal -->
+  <div id="modal-import" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-stone-900">新增 / 导入每日新闻</h3>
+          <p class="text-xs text-stone-500">可手动添加一条新闻，或粘贴符合格式的 JSON 批量导入。</p>
+        </div>
+        <button id="btn-close-import" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <label class="space-y-1">
+            <span class="font-medium text-stone-700">日期</span>
+            <input id="inp-date" type="date" value="2026-12-22" class="w-full px-3 py-2 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium text-stone-700">来源电视台/播客</span>
+            <input id="inp-source" type="text" placeholder="例如：NHK NEWS / TBS NEWS DIG" class="w-full px-3 py-2 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+          </label>
+          <label class="space-y-1 sm:col-span-2">
+            <span class="font-medium text-stone-700">新闻标题</span>
+            <input id="inp-title" type="text" placeholder="输入日文标题" class="w-full px-3 py-2 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-300 font-jp" />
+          </label>
+          <label class="space-y-1 sm:col-span-2">
+            <span class="font-medium text-stone-700">音频 / 视频链接</span>
+            <input id="inp-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium text-stone-700">题材分类</span>
+            <input id="inp-category" type="text" value="社会・生活" class="w-full px-3 py-2 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-300" />
+          </label>
+          <label class="space-y-1">
+            <span class="font-medium text-stone-700">难度</span>
+            <select id="inp-level" class="w-full px-3 py-2 rounded-lg border border-stone-200 bg-white focus:outline-none focus:ring-2 focus:ring-stone-300">
+              <option value="N2–N3">N2–N3</option>
+              <option value="N2" selected>N2</option>
+              <option value="N2–N1">N2–N1</option>
+              <option value="N1">N1</option>
+            </select>
+          </label>
+          <label class="space-y-1 sm:col-span-2">
+            <span class="font-medium text-stone-700">新闻文本（每行一句，方便逐句跟读）</span>
+            <textarea id="inp-text" rows="4" placeholder="ここにニュースの本文を入力してください。" class="w-full px-3 py-2 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-300 font-jp leading-relaxed"></textarea>
+          </label>
+          <label class="space-y-1 sm:col-span-2">
+            <span class="font-medium text-stone-700">中文参考译文（可选）</span>
+            <textarea id="inp-zh" rows="2" placeholder="可选：输入中文参考大意" class="w-full px-3 py-2 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-stone-300"></textarea>
+          </label>
+        </div>
+        <div class="pt-2 border-t border-stone-100">
+          <details class="text-xs">
+            <summary class="cursor-pointer font-medium text-stone-600 hover:text-stone-900">或粘贴 JSON 数组批量导入</summary>
+            <textarea id="inp-json" rows="3" placeholder='[{"date":"2026-12-22","source":"日テレNEWS","title":"...","url":"https://...","sentences":[{"time":"00:00","jp":"..."}]}]' class="mt-2 w-full px-3 py-2 rounded-lg border border-stone-200 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-stone-300"></textarea>
+            <button id="btn-import-json" class="mt-2 px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-900 text-white text-xs font-medium transition">导入 JSON</button>
+          </details>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-stone-50 border-t border-stone-100 flex items-center justify-end gap-2">
+        <button id="btn-cancel-import" class="px-3.5 py-1.5 rounded-lg border border-stone-200 bg-white text-xs font-medium text-stone-700 hover:bg-stone-50 transition">取消</button>
+        <button id="btn-save-news" class="px-4 py-1.5 rounded-lg bg-[#c8102e] hover:bg-[#a90d26] text-xs font-semibold text-white transition">保存到工作台</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-stone-900 text-white text-xs font-medium shadow-lg transition-all"></div>
+
+  <script>
+    // =========================================================================
+    // Grounded Initial Dataset (2026-12-21 Broadcasts, verified via YouTube API)
+    // Transcripts are cross-checked with official video descriptions to fix ASR kanji typos
+    // while keeping authentic broadcast timestamps.
+    // =========================================================================
+    const INITIAL_NEWS = [
+      {
+        id: "ann-myna-20261221",
+        date: "2026-12-21",
+        source: "ANNnewsCH",
+        program: "テレビ朝日 テレ朝NEWS",
+        category: "社会・生活",
+        level: "N2",
+        duration: "0:53",
+        mediaType: "视频",
+        title: "「マイナポータル」システム障害　引っ越し手続きなどサービス停止",
+        url: "https://www.youtube.com/watch?v=ylIyv5S1Xz8",
+        videoId: "ylIyv5S1Xz8",
+        summary: "マイナポータル出现系统故障，搬家转入/转出申请及公金接收账户变更等在线服务暂时停止，数字厅正在确认状况。",
+        sentences: [
+          {
+                    "time": "00:01",
+                    "jp": "「マイナポータル」でシステム障害が発生しています。",
+                    "zh": "「Myna Portal」发生系统故障。"
+          },
+          {
+                    "time": "00:05",
+                    "jp": "行政手続きのオンライン窓口であるマイナポータルでは、",
+                    "zh": "作为行政手续在线窗口的 Myna Portal，"
+          },
+          {
+                    "time": "00:09",
+                    "jp": "21日午後5時現在、",
+                    "zh": "截至21日下午5点，"
+          },
+          {
+                    "time": "00:12",
+                    "jp": "引っ越しの際の転入・転出届の申請や、",
+                    "zh": "搬家时的迁入/迁出申报，"
+          },
+          {
+                    "time": "00:16",
+                    "jp": "公金受取口座の登録、変更手続きなどができなくなっています。",
+                    "zh": "以及公金接收账户的登记、变更手续等均无法办理。"
+          },
+          {
+                    "time": "00:22",
+                    "jp": "手続きについては、自治体などの窓口に問い合わせるよう呼び掛けています。",
+                    "zh": "相关部门呼吁民众就手续问题联系地方政府窗口。"
+          },
+          {
+                    "time": "00:28",
+                    "jp": "デジタル庁は「状況を確認している」としています。",
+                    "zh": "数字厅表示“正在确认情况”。"
+          }
+],
+        zh: "日本行政在线窗口「Myna Portal」发生系统故障。截至21日下午5点，搬家时的迁入/迁出申报、公共款项接收账户的登记与变更等手续均无法办理。相关部门呼吁民众就手续事宜联系地方政府窗口。数字厅表示“正在确认情况”。",
+        vocab: [
+          { word: "システム障害", reading: "システムしょうがい", meaning: "系统故障" },
+          { word: "転入・転出届", reading: "てんにゅう・てんしゅつとどけ", meaning: "迁入/迁出申报（搬家必办手续）" },
+          { word: "公金受取口座", reading: "こうきんうけとりこうざ", meaning: "公共款项（退税/补助等）接收账户" },
+          { word: "自治体", reading: "じちたい", meaning: "地方政府/市区町村" },
+          { word: "呼び掛ける", reading: "よびかける", meaning: "呼吁" }
+        ],
+        retellPrompt: "试着用3句话复述：1）哪个系统出了问题？2）哪些和搬家相关的手续停了？3）目前应该去哪里咨询？"
+      },
+      {
+        id: "ann-badminton-20261221",
+        date: "2026-12-21",
+        source: "ANNnewsCH",
+        program: "テレビ朝日 テレ朝NEWS",
+        category: "スポーツ・科学",
+        level: "N2",
+        duration: "1:31",
+        mediaType: "视频",
+        title: "元世界ランク1位VSロボット　バドミントンで熱戦",
+        url: "https://www.youtube.com/watch?v=UeD8wr_qaj8",
+        videoId: "UeD8wr_qaj8",
+        summary: "南京的大学举办了一场前世界第一石宇奇与智能羽毛球机器人「羽龍一号」的三局表演赛，首局机器人21-4获胜，后两局石宇奇逆转取胜。",
+        sentences: [
+          {
+                    "time": "00:02",
+                    "jp": "バドミントン元世界ランキング1位の中国の選手と",
+                    "zh": "中国前羽毛球世界排名第一选手与"
+          },
+          {
+                    "time": "00:05",
+                    "jp": "ロボットが対戦するデモンストレーションが行われ、熱戦を繰り広げました。",
+                    "zh": "机器人举行了一场表演赛，展开激烈对决。"
+          },
+          {
+                    "time": "00:11",
+                    "jp": "中国東部・江蘇省南京市の大学で19日、",
+                    "zh": "19日，在中国东部江苏省南京市的一所大学，"
+          },
+          {
+                    "time": "00:16",
+                    "jp": "元世界ランキング1位の石宇奇選手と",
+                    "zh": "前世界排名第一的石宇奇选手与"
+          },
+          {
+                    "time": "00:21",
+                    "jp": "スマートバドミントンロボット「羽龍一号」が3ゲームマッチで対戦しました。",
+                    "zh": "智能羽毛球机器人“羽龙一号”进行了三局比赛。"
+          },
+          {
+                    "time": "00:31",
+                    "jp": "中国メディアによりますと、羽龍一号は第1セット、",
+                    "zh": "据中国媒体报道，羽龙一号在第一局，"
+          },
+          {
+                    "time": "00:35",
+                    "jp": "正確な落下点の計算と体力消耗ゼロという特性を生かし、",
+                    "zh": "凭借精确计算落点与零体力消耗的优势，"
+          },
+          {
+                    "time": "00:40",
+                    "jp": "21対4で石選手を圧倒しました。",
+                    "zh": "以21比4压倒性地战胜了石选手。"
+          },
+          {
+                    "time": "00:44",
+                    "jp": "第2、第3ゲームは石選手が連取しましたが、",
+                    "zh": "第二、三局石选手连扳两局，"
+          },
+          {
+                    "time": "00:48",
+                    "jp": "いずれも接戦となりました。",
+                    "zh": "但两局都非常胶着。"
+          },
+          {
+                    "time": "00:52",
+                    "jp": "石選手は「ロボットの実力が予想をはるかに上回っていた」と話し、",
+                    "zh": "石选手表示：“机器人的实力远超预期”，"
+          },
+          {
+                    "time": "00:58",
+                    "jp": "「プロ選手の練習パートナーとしてのニーズを完全に満たすことができる」と",
+                    "zh": "“完全能够满足职业选手陪练的需求”，"
+          },
+          {
+                    "time": "01:04",
+                    "jp": "ロボットの性能の高さに驚いていました。",
+                    "zh": "对机器人的高性能表示惊讶。"
+          }
+],
+        zh: "中国前羽毛球世界排名第一选手与机器人举行了一场表演赛，展开激烈对决。19日，在江苏省南京市一所大学，石宇奇与智能羽毛球机器人“羽龙一号”进行了三局大战。据中国媒体报道，羽龙一号首局凭借精确计算落点和零体力消耗的优势，以21比4压制石宇奇。第二、三局石宇奇连胜两局，但过程都很胶着。赛后石宇奇表示机器人的实力远超预期，完全能胜任职业选手的陪练需求。",
+        vocab: [
+          { word: "熱戦を繰り広げる", reading: "ねっせんをくりひろげる", meaning: "展开激烈对决" },
+          { word: "落下点", reading: "らっかてん", meaning: "落点" },
+          { word: "圧倒する", reading: "あっとうする", meaning: "压倒、完胜" },
+          { word: "連取する", reading: "れんしゅする", meaning: "连拿（两局/两胜）" },
+          { word: "接戦", reading: "せっせん", meaning: "胶着战、势均力敌的比赛" },
+          { word: "はるかに上回る", reading: "はるかにうわまわる", meaning: "远远超出" }
+        ],
+        retellPrompt: "试着向朋友介绍这场比赛：机器人为什么第一局能赢到21比4？石宇奇赛后怎么评价它的？"
+      },
+      {
+        id: "ann-santa-20261221",
+        date: "2026-12-21",
+        source: "ANNnewsCH",
+        program: "スーパーJチャンネル",
+        category: "国際・季節",
+        level: "N2–N3",
+        duration: "1:50",
+        mediaType: "视频",
+        title: "サンタクロース　クリスマスを控え世界各地に出没",
+        url: "https://www.youtube.com/watch?v=B1aLyAwQrs0",
+        videoId: "B1aLyAwQrs0",
+        summary: "圣诞节前夕，马德里约1.1万名圣诞老人奔跑，德国骑摩托、匈牙利6℃赤膊慈善跑、危地马拉消防员索降及巴西乘船沿亚马逊河送礼物。",
+        sentences: [
+          {
+                    "time": "00:00",
+                    "jp": "クリスマスを控え、サンタクロースが世界各地に出没です。",
+                    "zh": "圣诞节将至，圣诞老人们现身世界各地。"
+          },
+          {
+                    "time": "00:11",
+                    "jp": "およそ1万1000人ものサンタクロースがマドリードの街を駆け抜けます。",
+                    "zh": "约1万1000名圣诞老人跑过马德里街头。"
+          },
+          {
+                    "time": "00:25",
+                    "jp": "ドイツでは華やかに飾られたバイクに乗って、",
+                    "zh": "在德国骑着装饰华丽的摩托车，"
+          },
+          {
+                    "time": "00:30",
+                    "jp": "イギリスでは自転車にまたがって。",
+                    "zh": "在英国骑着自行车。"
+          },
+          {
+                    "time": "00:35",
+                    "jp": "そしてハンガリーでは、気温6℃の寒空の下、",
+                    "zh": "而在匈牙利，在气温6℃的寒空下，"
+          },
+          {
+                    "time": "00:41",
+                    "jp": "上半身裸のサンタたちが街を走ります。",
+                    "zh": "赤裸上身的圣诞老人们在街上奔跑。"
+          },
+          {
+                    "time": "00:48",
+                    "jp": "実はこれ、白血病の子どもたちを支援するチャリティーイベントです。",
+                    "zh": "其实这是一场支援白血病儿童的慈善活动。"
+          },
+          {
+                    "time": "00:55",
+                    "jp": "グアテマラでは80歳の消防士がサンタに扮し、",
+                    "zh": "在危地马拉，80岁的消防员扮成圣诞老人，"
+          },
+          {
+                    "time": "01:03",
+                    "jp": "橋の上からロープで降りてプレゼントを届けます。",
+                    "zh": "从桥上用绳索降下派送礼物。"
+          },
+          {
+                    "time": "01:14",
+                    "jp": "一方、ブラジルでは舟に乗ってアマゾン川沿いの集落へ。",
+                    "zh": "另一方面，在巴西乘船前往亚马逊河沿岸的村落。"
+          },
+          {
+                    "time": "01:20",
+                    "jp": "薄着の人たちに迎えられた厚着のサンタがプレゼントを届けて回りました。",
+                    "zh": "穿着厚衣服的圣诞老人受到穿夏装居民的欢迎，四处派送礼物。"
+          }
+],
+        zh: "圣诞节将至，圣诞老人们现身世界各地。在马德里，约1万1000名圣诞老人跑过街头；在德国骑着装饰华丽的摩托车，在英国骑着自行车。在匈牙利，圣诞老人们在6℃的寒风中赤膊奔跑，这其实是一场支援白血病儿童的慈善活动。在危地马拉，80岁消防员扮成圣诞老人从桥上索降送礼；而在巴西，穿着厚衣服的圣诞老人乘船前往亚马逊河沿岸村落，受到穿着清凉的居民欢迎。",
+        vocab: [
+          { word: "〜を控える", reading: "〜をひかえる", meaning: "临近……（圣诞节将至）" },
+          { word: "出没する", reading: "しゅつぼつする", meaning: "出没、现身" },
+          { word: "駆け抜ける", reading: "かけぬける", meaning: "奔跑穿过" },
+          { word: "寒空の下", reading: "さむぞらのした", meaning: "在寒冷的天空下" },
+          { word: "〜に扮する", reading: "〜にふんする", meaning: "装扮成……" },
+          { word: "集落", reading: "しゅうらく", meaning: "村落、聚落" }
+        ],
+        retellPrompt: "挑2个让你印象最深的国家，用「〜では、……ていました」的句型口头复述那里的圣诞老人活动。"
+      },
+      {
+        id: "ntv-deaflympics-20261221",
+        date: "2026-12-21",
+        source: "日テレNEWS",
+        program: "日本テレビ 報道",
+        category: "社会・皇室",
+        level: "N2–N1",
+        duration: "1:10",
+        mediaType: "视频",
+        title: "【天皇皇后両陛下】「デフリンピック」入賞選手らと面会",
+        url: "https://www.youtube.com/watch?v=hESfhrdj2xw",
+        videoId: "hESfhrdj2xw",
+        summary: "天皇皇后两陛下在皇居会见去年以东京为中心举办的听障奥运会（Deaflympics）获奖选手，用手语交流并询问其参赛契机。",
+        sentences: [
+          {
+                    "time": "00:01",
+                    "jp": "天皇皇后両陛下は、去年の「デフリンピック」で入賞した選手らと面会されました。",
+                    "zh": "天皇皇后两陛下会见了去年听障奥运会的获奖选手。"
+          },
+          {
+                    "time": "00:10",
+                    "jp": "去年、東京を中心に開催されたデフリンピックで入賞した選手らと、",
+                    "zh": "与去年以东京为中心举办的听障奥运会获奖选手，"
+          },
+          {
+                    "time": "00:16",
+                    "jp": "きょう午後、皇居で面会されました。",
+                    "zh": "今天下午在皇居进行了会面。"
+          },
+          {
+                    "time": "00:21",
+                    "jp": "「皆さんの活躍が、障害を持つ方々への社会的な理解を深める機会となることを期待いたします」",
+                    "zh": "“期待大家的活跃表现能成为加深社会对残障人士理解的契机。”"
+          },
+          {
+                    "time": "00:31",
+                    "jp": "両陛下は選手らと手話を交えて懇談し、",
+                    "zh": "两陛下用手语与选手们亲切交谈，"
+          },
+          {
+                    "time": "00:36",
+                    "jp": "陛下は「コミュニケーションはどういうふうに取っていらっしゃるんですか」と尋ね、",
+                    "zh": "天皇询问“平时是怎样进行沟通的呢？”，"
+          },
+          {
+                    "time": "00:42",
+                    "jp": "皇后さまは競技を始めたきっかけなどを質問されていました。",
+                    "zh": "皇后则询问了开始这项运动的契机等。"
+          },
+          {
+                    "time": "00:48",
+                    "jp": "両陛下は去年11月、長女の愛子さまとともに",
+                    "zh": "去年11月，两陛下还与长女爱子公主一同"
+          },
+          {
+                    "time": "00:53",
+                    "jp": "デフリンピックの水泳競技を観戦されています。",
+                    "zh": "观看了听障奥运会的游泳比赛。"
+          },
+          {
+                    "time": "00:57",
+                    "jp": "これに先立ち両陛下は、障害を克服して活躍している人や、",
+                    "zh": "在此之前，两陛下还与克服障碍活跃在各界的人士、"
+          },
+          {
+                    "time": "01:03",
+                    "jp": "障害者の自立支援に貢献してきた人などとも面会されました。",
+                    "zh": "以及为残障人士自立支援做出贡献的人士等进行了会面。"
+          }
+],
+        zh: "天皇皇后两陛下于今日下午在皇居会见了在去年以东京为中心举办的听障奥运会（Deaflympics）上获奖的选手。天皇表示“期待大家的活跃表现能够成为加深社会对残障人士理解的契机”。两陛下用手语与选手亲切交谈，询问平时如何沟通以及开始从事这项运动的契机。去年11月两陛下还曾与长女爱子公主一同观看游泳比赛。",
+        vocab: [
+          { word: "入賞する", reading: "にゅうしょうする", meaning: "获奖、进入前几名" },
+          { word: "面会する", reading: "めんかいする", meaning: "会见" },
+          { word: "手話を交えて", reading: "しゅわをまじえて", meaning: "夹杂着手语" },
+          { word: "懇談する", reading: "こんだんする", meaning: "亲切交谈、恳谈" },
+          { word: "観戦する", reading: "かんせんする", meaning: "观赛" },
+          { word: "これに先立ち", reading: "これにさきだち", meaning: "在此之前" },
+          { word: "克服する", reading: "こくふくする", meaning: "克服" }
+        ],
+        retellPrompt: "这篇新闻非常适合练敬语与书面语语调：试着重点模仿「面会されました」「取っていらっしゃるんですか」「これに先立ち」的停顿。"
+      },
+      {
+        id: "tbs-lunch-20261221",
+        date: "2026-12-21",
+        source: "TBS NEWS DIG",
+        program: "Nスタ解説",
+        category: "経済・生活",
+        level: "N2",
+        duration: "9:02",
+        mediaType: "视频",
+        title: "ランチ代“300円未満”が最多に？ 止まらぬ物価高にどうやりくり？",
+        url: "https://www.youtube.com/watch?v=t-zEoX12u54",
+        videoId: "t-zEoX12u54",
+        summary: "受物价上涨影响，调查显示上班族平日午餐预算「300日元未满」占35.1%居首，带便当占42.2%，企业免税餐补上限也从2026年4月起提至月7500日元。",
+        sentences: [
+          {
+                    "time": "00:06",
+                    "jp": "お昼時の東京・新宿。",
+                    "zh": "午饭时间的东京新宿。"
+          },
+          {
+                    "time": "00:12",
+                    "jp": "この店でほとんどの人が注文していたのが牛筋丼です。",
+                    "zh": "这家店里几乎所有人点的都是牛筋盖饭。"
+          },
+          {
+                    "time": "00:24",
+                    "jp": "人気のわけは味だけではなく、1杯390円です。",
+                    "zh": "受欢迎的原因不仅是味道好，更是每碗只要390日元。"
+          },
+          {
+                    "time": "02:43",
+                    "jp": "最近はコンビニのおにぎりも結構高いなあと思い始めて、",
+                    "zh": "“最近觉得便利店的饭团也挺贵的，"
+          },
+          {
+                    "time": "02:49",
+                    "jp": "家で炊いたご飯を持ってきた方がコスパいいかなという理由です。",
+                    "zh": "还是带家里煮的饭性价比更高，也是为了省钱。”"
+          },
+          {
+                    "time": "03:00",
+                    "jp": "平日のランチ1回あたりいくら使うかという質問に対し、",
+                    "zh": "关于平日每顿午餐花多少钱的提问，"
+          },
+          {
+                    "time": "03:08",
+                    "jp": "最も多かったのは「300円未満」で35.1％でした。",
+                    "zh": "最多的是“300日元未满”，占35.1%。"
+          },
+          {
+                    "time": "04:02",
+                    "jp": "平日ランチの取り方は、弁当持参が42.2％で1位、",
+                    "zh": "平日午餐方式中，自带便当以42.2%居首，"
+          },
+          {
+                    "time": "04:18",
+                    "jp": "コンビニ・スーパーなどが19.6％、",
+                    "zh": "便利店/超市等占19.6%，"
+          },
+          {
+                    "time": "04:28",
+                    "jp": "食べないことが多いが9.8％、外食などはわずか5.5％でした。",
+                    "zh": "经常不吃的占9.8%，在外就餐仅5.5%。"
+          },
+          {
+                    "time": "05:02",
+                    "jp": "経営評論家の坂口孝則さんは、物価高で家計の負担は週に2000円増えた。",
+                    "zh": "经营评论家坂口孝则指出，物价上涨使家庭支出每周增加2000日元。"
+          },
+          {
+                    "time": "05:10",
+                    "jp": "ランチはその日の判断で決められ、調整しやすい支出だと分析しています。",
+                    "zh": "午餐可按当天判断决定，是最容易调整的支出。"
+          },
+          {
+                    "time": "06:44",
+                    "jp": "会社の食事補助制度の上限は1984年から月3500円でしたが、",
+                    "zh": "公司餐补免税上限自1984年起一直为每月3500日元，"
+          },
+          {
+                    "time": "06:58",
+                    "jp": "2026年4月から月7500円に引き上げられました。",
+                    "zh": "自2026年4月起提高到了每月7500日元。"
+          },
+          {
+                    "time": "07:10",
+                    "jp": "税金や社会保険料が引かれない分、",
+                    "zh": "由于不扣除税款和社保费用，"
+          },
+          {
+                    "time": "07:18",
+                    "jp": "社員の取り分が増える「第3の賃上げ」として注目されています。",
+                    "zh": "员工到手收入增加，作为“第3种涨薪”备受关注。"
+          }
+],
+        zh: "受物价持续上涨影响，东京上班族午餐越来越精打细算。调查显示，平日午餐预算“300日元未满”占35.1%居首；午餐方式中，自带便当占42.2%排第一，便利店/超市占19.6%，经常不吃的竟达9.8%，在外就餐仅5.5%。专家指出午餐是最容易随时调整的家庭支出。同时，企业餐补的免税上限已从2026年4月起由每月3500日元提高到7500日元，作为“第三种涨薪”受到关注。",
+        vocab: [
+          { word: "やりくりする", reading: "やりくりする", meaning: "精打细算、周转安排" },
+          { word: "物価高", reading: "ぶっかだか", meaning: "物价上涨" },
+          { word: "弁当持参", reading: "べんとうじさん", meaning: "自带便当" },
+          { word: "据え置かれる", reading: "すえおかれる", meaning: "维持不变、搁置" },
+          { word: "引き上げられる", reading: "ひきあげられる", meaning: "被上调、提高" },
+          { word: "取り分", reading: "とりぶん", meaning: "到手份额、所得" }
+        ],
+        retellPrompt: "这篇很贴近日本上班族生活！试着口头回答：日本上班族现在怎么省午餐费？你自己觉得带便当还是用公司餐补（食事補助）更划算？"
+      },
+      {
+        id: "ntv-poll-20261221",
+        date: "2026-12-21",
+        source: "日テレNEWS",
+        program: "NNN・読売新聞 世論調査",
+        category: "政治",
+        level: "N1",
+        duration: "2:53",
+        mediaType: "视频",
+        title: "【高市内閣の支持率56％】政権発足以降、最低タイ",
+        url: "https://www.youtube.com/watch?v=0kHrZOrkC_c",
+        videoId: "0kHrZOrkC_c",
+        summary: "12月民调显示高市内阁支持率56%（较11月降2个百分点，平历史最低），不支持率32%。涉及消费税减税、物价对策、防卫费及政党支持率。",
+        sentences: [
+          {
+                    "time": "00:00",
+                    "jp": "NNNと読売新聞が行った12月の世論調査で、",
+                    "zh": "在NNN与读卖新闻12月联合民意调查中，"
+          },
+          {
+                    "time": "00:06",
+                    "jp": "高市内閣の支持率は56％で、政権発足以降、最低タイとなりました。",
+                    "zh": "高市内阁支持率为56%，并列执政以来最低。"
+          },
+          {
+                    "time": "00:12",
+                    "jp": "前回11月の調査から2ポイント下がり56％で、",
+                    "zh": "较上次11月调查下降2个百分点至56%，"
+          },
+          {
+                    "time": "00:19",
+                    "jp": "今年8月の調査と並びました。不支持率は32％です。",
+                    "zh": "与今年8月持平。不支持率为32%。"
+          },
+          {
+                    "time": "01:05",
+                    "jp": "飲食料の消費税率を来年4月から2年間限定で",
+                    "zh": "对于明年4月起将食品消费税率限定两年"
+          },
+          {
+                    "time": "01:12",
+                    "jp": "8％から1％に引き下げる法律については、",
+                    "zh": "从8%降至1%的法律，"
+          },
+          {
+                    "time": "01:17",
+                    "jp": "「評価する」が44％、「評価しない」が50％でした。",
+                    "zh": "“给予肯定”占44%，“不予肯定”占50%。"
+          },
+          {
+                    "time": "01:44",
+                    "jp": "また、物価高に対する政府の対応については、",
+                    "zh": "此外，针对政府应对物价上涨的措施，"
+          },
+          {
+                    "time": "01:51",
+                    "jp": "「評価する」31％に対し、「評価しない」は62％で2倍となりました。",
+                    "zh": "“肯定”31%，“不肯定”高达62%，是前者的2倍。"
+          },
+          {
+                    "time": "02:01",
+                    "jp": "防衛費を今後5年間で66兆円とする政府の方針については、",
+                    "zh": "关于未来5年防卫费达66万亿日元的政府方针，"
+          },
+          {
+                    "time": "02:10",
+                    "jp": "「賛成」が49％、「反対」が42％でした。",
+                    "zh": "“赞成”49%，“反对”42%。"
+          },
+          {
+                    "time": "02:27",
+                    "jp": "政党支持率は自民党33％、日本維新の会2％、国民民主党4％、",
+                    "zh": "政党支持率：自民党33%、日本维新会2%、国民民主党4%，"
+          },
+          {
+                    "time": "02:38",
+                    "jp": "支持する政党はないは40％でした。",
+                    "zh": "无支持政党占40%。"
+          }
+],
+        zh: "根据NNN与读卖新闻12月联合民调，高市内阁支持率较11月下降2个百分点至56%，与今年8月持平，为执政以来最低；不支持率为32%。对于明年4月起将食品消费税由8%降至1%（限期两年）的法律，50%表示不予肯定、44%表示肯定。针对政府应对物价上涨的措施，62%不予肯定（是肯定者31%的两倍）。对于未来5年66万亿日元防卫费方针，49%赞成、42%反对。",
+        vocab: [
+          { word: "世論調査", reading: "よろんちょうさ", meaning: "民意调查" },
+          { word: "政権発足以降", reading: "せいけんほっそくいこう", meaning: "政权成立以来" },
+          { word: "最低タイ", reading: "さいていタイ", meaning: "并列历史最低" },
+          { word: "評価する / しない", reading: "ひょうかする", meaning: "给予肯定/不予肯定" },
+          { word: "方針", reading: "ほうしん", meaning: "方针、政策方向" }
+        ],
+        retellPrompt: "这篇全是高频新闻数字表达，重点练习流畅读出：「56％」「2ポイント下がり」「8％から1％に引き下げる」「66兆円」。"
+      }
+    ];
+
+    const OFFICIAL_PODCASTS = [
+      {
+        name: "NHKラジオニュース",
+        org: "NHK（日本放送協会）",
+        type: "Podcast 音频",
+        cadence: "几乎每个工作日更新 · 约5分钟",
+        level: "N2–N1",
+        badgeColor: "bg-teal-50 text-teal-700 border-teal-200",
+        desc: "NHK广播新闻原声直传，播音员发音极其标准，最适合每天固定5分钟做影子跟读（Shadowing）。",
+        url: "https://podcasts.apple.com/jp/podcast/nhk%E3%83%A9%E3%82%B8%E3%82%AA%E3%83%8B%E3%83%A5%E3%83%BC%E3%82%B9/id400203229"
+      },
+      {
+        name: "日テレNEWS Podcast",
+        org: "日本テレビ報道局",
+        type: "Spotify 音频",
+        cadence: "每日更新",
+        level: "N2",
+        badgeColor: "bg-rose-50 text-rose-700 border-rose-200",
+        desc: "日テレ官方音频播客，与本页的日テレNEWS视频新闻同源，适合听懂新闻后再脱稿复述。",
+        url: "https://open.spotify.com/show/0qPKGdVKMgSRuc8fCgJyqm"
+      },
+      {
+        name: "ＮＨＫやさしいことばニュース",
+        org: "NHK / radiko",
+        type: "音频广播",
+        cadence: "工作日播放（radiko回听）",
+        level: "N3–N2",
+        badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        desc: "用简明清晰的日语播报当天重要新闻，语速适中，非常适合用来热身或练流利度。",
+        url: "https://radiko.jp/mobile/events/14360567"
+      },
+      {
+        name: "TBS NEWS DIG 公式サイト",
+        org: "TBS / JNN",
+        type: "新闻门户 + 视频稿件",
+        cadence: "实时更新",
+        level: "N2",
+        badgeColor: "bg-sky-50 text-sky-700 border-sky-200",
+        desc: "TBS官方新闻站，特别是「Nスタ解説」板块有大量生活、经济、职场话题，非常贴近日本日常会话。",
+        url: "https://newsdig.tbs.co.jp/"
+      },
+      {
+        name: "テレ朝NEWS（ANNnewsCH）",
+        org: "テレビ朝日",
+        type: "新闻门户 + 字幕短片",
+        cadence: "实时更新",
+        level: "N2",
+        badgeColor: "bg-amber-50 text-amber-700 border-amber-200",
+        desc: "短新闻通常1分钟左右、结构紧凑、简介里直接附完整官方文字稿，最适合每天精练1篇。",
+        url: "https://news.tv-asahi.co.jp"
+      },
+      {
+        name: "日テレNEWS NNN 公式サイト",
+        org: "日本テレビ",
+        type: "新闻门户 + 视频",
+        cadence: "实时更新",
+        level: "N2–N1",
+        badgeColor: "bg-rose-50 text-rose-700 border-rose-200",
+        desc: "涵盖早晚新闻总结（NNN NEWS ZIP! 等）及政治、社会、皇室报道，适合强化正式新闻用语。",
+        url: "https://news.ntv.co.jp/"
+      }
+    ];
+
+    const PITCH_DATA = {"ann-myna-20261221": ["マ^イナポータ＼ルで シ^ステムショ＼ーガイが は^っせい して^います", "ぎょ^うせい て^つ＼づきの オ^ンラインま^ど＼ぐちである マ^イナポータ＼ルでは", "に^じゅういちにち ご＼ご ご＼じ げ＼んざい", "ひ^っこしの さ＼いの て^んにゅう て^んしゅつとどけの し^んせいや", "こ^うきん う^けとりこ＼うざの と^うろく へ^んこう て^つ＼づきなどが で^き＼なく な＼っています", "て^つ＼づきについては じ^ちたいなどの ま^ど＼ぐちに と^いあわせ＼るよう よ^びかけ＼ています", "デ^ジタル＼チョーは じょ^うきょうを か^くにん して^いる として^います"], "ann-badminton-20261221": ["バ^ドミ＼ントン も＼と せ^かいラ＼ンキング い^ち＼いの ちゅ^うごくの せ＼んしゅと", "ロ＼ボットが た^いせんする デ^モンストレ＼ーションが お^こなわれ ね^っせんを く^りひろげ＼ました", "ちゅ^うごと＼うぶ こ^うそしょう ナ^ンキ＼ンしの だ^いがくで じゅ^うく＼にち", "も＼と せ^かいラ＼ンキング い^ち＼いの せ^きうきせ＼んしゅと", "ス^マートバドミントンロ＼ボット は^ねりゅうい＼ちごうが さ^んゲームマ＼ッチで た^いせん しました", "ちゅ^うごくメ＼ディアに よ^りますと は^ねりゅうい＼ちごうは だ^いいちセ＼ット", "せ^いかくな ら^っかてんの け^いさんと た^いりょくショ＼ーモー ゼ＼ロという と^くせいを い^かし", "に^じゅうい＼ち たい よ＼んで せ＼きせんしゅを あ^っとう しました", "だ^いに だ^いさんゲ＼ームは せ＼きせんしゅが れ^んしゅ しましたが", "い^ずれも せ^っせんと な^りま＼した", "せ＼きせんしゅは ロ＼ボットの じ^つりょくが よ^そうを は＼るかに う^わまわ＼っていた と は^なし", "プ＼ロせんしゅの れ^んしゅうパ＼ートナーとしての ニ＼ーズを か^んぜんに み^た＼すことが で^き＼る と", "ロ＼ボットの せ^いのうの た＼かさに お^どろ＼いて いました"], "ann-santa-20261221": ["ク^リスマ＼スを ひ^か＼え サ^ンタクロ＼ースが せ^かいか＼くちに しゅ^つぼつです", "お^よそ い^ちまんいっせ＼んにんもの サ^ンタクロ＼ースが マ^ドリー＼ドの ま^ち＼を か^けぬけ＼ます", "ド＼イツでは は^な＼やかに か^ざられた バ＼イクに の^って", "イ^ギリスでは じ^て＼んしゃに ま^たが＼って", "そ^して ハ＼ンガリーでは き^おん ろ^く＼どの さ^む＼ぞらの し^た", "じょ^うは＼んしん は^だかの サ＼ンタたちが ま^ち＼を は^しり＼ます", "じ^つ＼は こ^れ は^っけつびょ＼うの こ^どもたちを し^えんする チャ^リティーイ＼ベントです", "グ^アテマラでは は^ちじゅっさ＼いの しょ^うぼ＼うしが サ＼ンタに ふ＼んし", "は^し＼の う^えから ロ＼ープで お^りて プ^レ＼ゼントを と^どけ＼ます", "い^っぽ＼う ブ^ラジルでは ふ＼ねに の^って ア^マゾンガワぞいの しゅ^うらくへ", "う^すぎの ひ^と＼たちに む^かえられた あ^つぎの サ＼ンタが プ^レ＼ゼントを と^どけて ま^わりま＼した"], "ntv-deaflympics-20261221": ["て^んの＼う こ^うご＼う りょ^うへ＼いかは きょ＼ねんの デ^フリンピ＼ックで にゅ^うしょうした せ＼んしゅらと め^んかい されま＼した", "きょ＼ねん と^うきょうを ちゅ^うしんに か^いさいされた デ^フリンピ＼ックで にゅ^うしょうした せ＼んしゅらと", "きょ＼う ご＼ご こ＼うきょで め^んかい されま＼した", "み^な＼さんの か^つやくが しょ^うがいを も＼つ か^た＼がたへの しゃ^かいてきな り＼かいを ふ^かめ＼る き^か＼いと な＼ることを き^たい いたしま＼す", "りょ^うへ＼いかは せ＼んしゅらと しゅ＼わを ま^じ＼えて こ^んだんし", "へ＼いかは コ^ミュニケ＼ーションは ど＼ういう ふ＼うに と＼って い^らっしゃるんで＼すか と た^ず＼ね", "こ^うご＼うさまは きょ＼うぎを は^じめた き^っかけなどを し^つもん されて いました", "りょ^うへ＼いかは きょ＼ねん じゅ^ういちがつ ちょ＼うじょの あ^いこさまと と^もに", "デ^フリンピ＼ックの す^いえいきょ＼うぎを か^んせん されて います", "こ^れに さ^きだ＼ち りょ^うへ＼いかは しょ^うがいを こ^くふくして か^つやく して^いる ひ^と＼や", "しょ^うがいしゃの じ^りつし＼えんに こ^うけん して^きた ひ^と＼などとも め^んかい されま＼した"], "tbs-lunch-20261221": ["お^ひる＼どきの と^うきょう し^んじゅく", "こ^の み^せ＼で ほ^と＼んどの ひ^とが ちゅ^うもん して^いたのが ぎゅ^うすじど＼んです", "に^んきの わ＼けは あ^じだけではなく い^っぱい さ^んびゃくきゅうじゅう＼えんです", "さ^いきんは コ^ンビニの お^に＼ぎりも け＼っこう た^か＼いなあと お^もいはじめ＼て", "い^え＼で た^いた ご＼はんを も^って きたほ＼うが コ^スパい＼いかなという り^ゆうです", "へ^いじつの ラ＼ンチ い^っかいあ＼たり い＼くら つ^かうかという し^つもんに た^い＼し", "も^っと＼も お＼おかったのは さ^んびゃくえん み＼まんで さ^んじゅうごてんいちパ＼ーセントでした", "へ^いじつの ラ＼ンチの と^りかたは べ^んとうじさんが よ^んじゅうにてんにパ＼ーセントで い^ち＼い", "コ^ンビニ ス＼ーパーなどが じゅ^うきゅうてんろくパ＼ーセント", "た^べないことが お＼おいが きゅ^うてんはちパ＼ーセント が^いしょくなどは わ＼ずか ご＼てんごパーセントでした", "ぶ^っか＼だかで か^けいの ふ^たんは しゅ＼うに に^せんえん ふ＼えた", "ラ＼ンチは そ^のひの は＼んだんで き^められ ちょ^うせい し^やすい し^しゅつだと ぶ^んせき して^います", "か^いしゃの しょ^くじほじょせ＼いどの じょ^うげんは せ^んきゅうひゃくはちじゅうよねんから つ^き＼ さんぜんごひゃく＼えんでしたが", "に^せんにじゅうろくねん し^がつ＼から つ^き＼ ななせんごひゃく＼えんに ひ^きあげられま＼した", "ぜ^いきんや しゃ^かいほけ＼んりょうが ひ^かれない ぶ＼ん", "しゃ＼いんの と^りぶ＼んが ふ^え＼る だ^いさんの ち^んあげとして ちゅ^うもく されて います"], "ntv-poll-20261221": ["エ^ヌエヌエ＼ヌと よ^みうりし＼んぶんが お^こなった じゅ^うにがつの よ^ろんちょ＼うさで", "た^かいちな＼いかくの し^じ＼りつは ご^じゅうろくパ＼ーセントで せ^いけんほ＼っそく い＼こう さ^いていたいと な^りま＼した", "ぜ＼んかい じゅ^ういちがつの ちょ＼うさから に^ポ＼イント さ^が＼り ご^じゅうろくパ＼ーセントで", "こ^とし は^ちがつの ちょ＼うさと な^らびま＼した ふ^しじ＼りつは さ^んじゅうにパ＼ーセントです", "い^んしょくりょ＼うの しょ^うひぜ＼いりつを ら^いねん し^がつ＼から に^ねんかん げ^んていで", "は^ちパ＼ーセントから い^ちパ＼ーセントに ひ^きさげ＼る ほ^うりつについては", "ひょ＼うかするが よ^んじゅうよんパ＼ーセント ひょ＼うかしないが ご^じゅうパ＼ーセントでした", "ま^た ぶ^っか＼だかに た^いす＼る せ＼いふの た^いおうについては", "ひょ＼うかする さ^んじゅういちパ＼ーセントに た^い＼し ひょ＼うかしないは ろ^くじゅうにパ＼ーセントで に^ばいと な^りま＼した", "ぼ^うえい＼ひを こ^んご ご^ねんか＼んで ろ^くじゅうろくちょ＼うえんとする せ＼いふの ほ^うしんについては", "さ^んせいが よ^んじゅうきゅうパ＼ーセント は^んたいが よ^んじゅうにパ＼ーセントでした", "せ^いとうしじ＼りつは じ^みんとう さ^んじゅうさんパ＼ーセント に^ほんい＼しんのかい に^パ＼ーセント こ^くみんみんしゅとう よ^んパ＼ーセント", "し^じす＼る せ^いとうは な＼いは よ^んじゅうパ＼ーセントでした"]};
+
+    const SOURCE_STYLES = {
+      "日テレNEWS": "bg-rose-50 text-rose-700 border-rose-200",
+      "TBS NEWS DIG": "bg-sky-50 text-sky-700 border-sky-200",
+      "ANNnewsCH": "bg-amber-50 text-amber-700 border-amber-200"
+    };
+
+    const STATUS_META = {
+      todo: { label: "未练习", cls: "bg-stone-100 text-stone-600" },
+      practicing: { label: "练习中", cls: "bg-amber-100 text-amber-800" },
+      done: { label: "已完成", cls: "bg-emerald-100 text-emerald-800" }
+    };
+
+    const STORAGE_KEY = "jp_news_speaking_studio_v1";
+
+    // =========================================================================
+    // State Management
+    // =========================================================================
+    let state = {
+      news: [...INITIAL_NEWS],
+      progress: {}, // { [id]: { status: 'todo'|'practicing'|'done', note: '' } }
+      selectedId: INITIAL_NEWS[0].id,
+      view: "studio",
+      filters: { date: "all", source: "all", status: "all", search: "" },
+      ui: {
+        showZh: true,
+        showPitch: true,
+        showVocab: true,
+        showRetell: true,
+        ttsRate: 1.0,
+        activeSentenceIdx: -1,
+        practiceMode: "跟读 (Shadowing)",
+        playMode: "continuous", // "continuous" | "loop" | "once"
+        practiceScope: "sentence" // "sentence" | "full"
+      }
+    };
+
+    // Audio Recording runtime state (in-memory only)
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recordingUrl = null;
+    let recordingBlobType = "audio/webm";
+    let recordTimer = null;
+    let recordSeconds = 0;
+    let activeRecTarget = null; // null = full article, or { itemId, idx, mode: 'shadow'|'retell' }
+    let sentenceRecordings = {}; // { `${itemId}:${idx}:${mode}`: { url, mime, seconds, duration, refDuration, transcript, asrNote } }
+    let fullRecMeta = { duration: 0, refDuration: 0, transcript: "", asrNote: "" };
+    let speechRec = null;
+    let liveTranscript = "";
+    let recordStartTs = 0;
+    let abActiveKey = null;
+    let abGapTimer = null;
+    let abUserAudio = new Audio();
+    let standaloneAsrKey = null;
+    let standaloneSpeechRec = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.progress && typeof saved.progress === "object") {
+          state.progress = saved.progress;
+        }
+        if (Array.isArray(saved.customNews) && saved.customNews.length) {
+          const existingIds = new Set(INITIAL_NEWS.map((x) => x.id));
+          const uniqueCustom = saved.customNews.filter((x) => x && x.id && !existingIds.has(x.id));
+          state.news = [...uniqueCustom, ...INITIAL_NEWS];
+        }
+      } catch (e) {
+        // Ignore storage errors inside restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        const defaultIds = new Set(INITIAL_NEWS.map((x) => x.id));
+        const customNews = state.news.filter((x) => !defaultIds.has(x.id));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          progress: state.progress,
+          customNews
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function getStatus(id) {
+      return (state.progress[id] && state.progress[id].status) || "todo";
+    }
+    function getNote(id) {
+      return (state.progress[id] && state.progress[id].note) || "";
+    }
+    function setStatus(id, status) {
+      if (!state.progress[id]) state.progress[id] = { status: "todo", note: "" };
+      state.progress[id].status = status;
+      saveState();
+      renderAll();
+      showToast(`已标记为：${STATUS_META[status].label}`);
+    }
+    function setNote(id, note) {
+      if (!state.progress[id]) state.progress[id] = { status: "todo", note: "" };
+      state.progress[id].note = note;
+      saveState();
+    }
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function copyText(text, customMsg = "已复制到剪贴板！") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(customMsg)).catch(() => fallbackCopy(text, customMsg));
+      } else {
+        fallbackCopy(text, customMsg);
+      }
+    }
+
+    function fallbackCopy(text, customMsg = "已复制到剪贴板！") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(customMsg);
+      } catch (e) {
+        showToast("复制失败，请手动选中复制");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getFilteredNews() {
+      const q = state.filters.search.trim().toLowerCase();
+      return state.news.filter((item) => {
+        if (state.filters.date !== "all" && item.date !== state.filters.date) return false;
+        if (state.filters.source !== "all" && item.source !== state.filters.source) return false;
+        if (state.filters.status !== "all" && getStatus(item.id) !== state.filters.status) return false;
+        if (q) {
+          const hay = (item.title + " " + item.source + " " + item.category + " " + (item.summary || "")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getSourceBadgeClass(source) {
+      return SOURCE_STYLES[source] || "bg-stone-100 text-stone-700 border-stone-200";
+    }
+
+    const EMBEDDED_AUDIO = {};
+    let ttsAudio = new Audio();
+    ttsAudio.preload = "auto";
+
+    let segmentBounds = null; // { idx, start, end } when playing a sentence in once/loop mode
+
+    function getSentenceRange(item, idx, audioEl) {
+      const dur = (audioEl && audioEl.duration) || ttsAudio.duration;
+      if (!item || !item.sentences || !item.sentences.length || !dur || !isFinite(dur)) {
+        return { start: 0, end: 0 };
+      }
+      const lens = item.sentences.map((s) => Math.max(1, s.jp.length));
+      const total = lens.reduce((a, b) => a + b, 0);
+      let before = 0;
+      for (let i = 0; i < idx; i++) before += lens[i];
+      const start = Math.max(0, (before / total) * dur - 0.12);
+      const end = Math.min(dur, ((before + lens[idx]) / total) * dur + 0.08);
+      return { start, end };
+    }
+
+    function estimateSentenceStart(item, idx, audioEl) {
+      return getSentenceRange(item, idx, audioEl).start;
+    }
+
+    function handleSegmentPlaybackTick(audioEl) {
+      if (!audioEl || audioEl.paused) return;
+      const item = state.news.find((n) => n.id === state.selectedId);
+      if (!item || !EMBEDDED_AUDIO[item.id]) return;
+
+      if ((state.ui.playMode === "once" || state.ui.playMode === "loop") && segmentBounds) {
+        if (audioEl.currentTime >= segmentBounds.end) {
+          if (state.ui.playMode === "loop") {
+            audioEl.currentTime = segmentBounds.start;
+            audioEl.play().catch(() => {});
+          } else {
+            audioEl.pause();
+            audioEl.currentTime = segmentBounds.start;
+          }
+          return;
+        }
+        if (state.ui.activeSentenceIdx !== segmentBounds.idx) {
+          state.ui.activeSentenceIdx = segmentBounds.idx;
+          highlightActiveSentence();
+        }
+        return;
+      }
+
+      // continuous mode highlight sync
+      const dur = audioEl.duration;
+      if (!dur || !isFinite(dur)) return;
+      const ratio = audioEl.currentTime / dur;
+      const lens = item.sentences.map((s) => Math.max(1, s.jp.length));
+      const total = lens.reduce((a, b) => a + b, 0);
+      let acc = 0;
+      let idx = 0;
+      for (let i = 0; i < lens.length; i++) {
+        acc += lens[i] / total;
+        if (ratio <= acc) { idx = i; break; }
+      }
+      if (state.ui.activeSentenceIdx !== idx) {
+        state.ui.activeSentenceIdx = idx;
+        highlightActiveSentence();
+      }
+    }
+
+    function syncActiveSentenceFromTime() {
+      handleSegmentPlaybackTick(ttsAudio);
+    }
+
+    ttsAudio.addEventListener("timeupdate", syncActiveSentenceFromTime);
+    ttsAudio.addEventListener("ended", () => {
+      if (state.ui.playMode === "loop" && segmentBounds) {
+        ttsAudio.currentTime = segmentBounds.start;
+        ttsAudio.play().catch(() => {});
+        return;
+      }
+      state.ui.activeSentenceIdx = -1;
+      highlightActiveSentence();
+    });
+
+    function ensureAudioLoaded(item) {
+      const uri = item && EMBEDDED_AUDIO[item.id];
+      if (!uri) return false;
+      if (ttsAudio.dataset.newsId !== item.id) {
+        ttsAudio.src = uri;
+        ttsAudio.dataset.newsId = item.id;
+      }
+      ttsAudio.playbackRate = state.ui.ttsRate;
+      return true;
+    }
+
+    function stopTTS() {
+      segmentBounds = null;
+      if (ttsAudio) {
+        ttsAudio.pause();
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      state.ui.activeSentenceIdx = -1;
+      document.querySelectorAll(".sentence-row").forEach((el) => el.classList.remove("sentence-active"));
+    }
+
+    function speakJapanese(text, idx = -1, onEnd = null) {
+      const item = state.news.find((n) => n.id === state.selectedId);
+      const visPlayer = document.getElementById("inline-tts-player");
+      if (item && EMBEDDED_AUDIO[item.id]) {
+        const player = visPlayer || (ensureAudioLoaded(item) ? ttsAudio : null);
+        if (player === visPlayer && !ttsAudio.paused) ttsAudio.pause();
+        const playFromIdx = () => {
+          const targetIdx = idx >= 0 ? idx : 0;
+          const range = getSentenceRange(item, targetIdx, player);
+          segmentBounds = (state.ui.playMode === "once" || state.ui.playMode === "loop")
+            ? { idx: targetIdx, start: range.start, end: range.end }
+            : null;
+          try {
+            player.currentTime = range.start;
+          } catch (e) {}
+          player.playbackRate = state.ui.ttsRate;
+          state.ui.activeSentenceIdx = targetIdx;
+          highlightActiveSentence();
+          player.play().catch(() => {
+            showToast("请先点一次下方音频条的播放键，之后即可自由点句跟读。");
+          });
+        };
+        if (player.readyState >= 1) {
+          playFromIdx();
+        } else {
+          player.addEventListener("loadedmetadata", playFromIdx, { once: true });
+          player.load();
+        }
+        return;
+      }
+
+      // Fallback only for user-added custom news without embedded audio
+      if (!("speechSynthesis" in window)) {
+        showToast("这条自定义新闻暂未内嵌音频，请点击原视频收听。");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ja-JP";
+      utter.rate = state.ui.ttsRate;
+      const voices = window.speechSynthesis.getVoices();
+      const jpVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ja"));
+      if (jpVoice) utter.voice = jpVoice;
+
+      state.ui.activeSentenceIdx = idx;
+      highlightActiveSentence();
+
+      utter.onend = () => {
+        if (onEnd) {
+          onEnd();
+        } else {
+          state.ui.activeSentenceIdx = -1;
+          highlightActiveSentence();
+        }
+      };
+      utter.onerror = () => {
+        state.ui.activeSentenceIdx = -1;
+        highlightActiveSentence();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakFullArticle(item) {
+      if (!item || !item.sentences.length) return;
+      segmentBounds = null;
+      const visPlayer = document.getElementById("inline-tts-player");
+      if (visPlayer) {
+        if (!ttsAudio.paused) ttsAudio.pause();
+        visPlayer.currentTime = 0;
+        visPlayer.playbackRate = state.ui.ttsRate;
+        visPlayer.play().then(() => {
+          state.ui.activeSentenceIdx = Math.max(0, state.ui.activeSentenceIdx);
+          highlightActiveSentence();
+        }).catch(() => {
+          showToast("请直接点击下方音频进度条的播放按钮。");
+        });
+        return;
+      }
+      if (ensureAudioLoaded(item)) {
+        ttsAudio.playbackRate = state.ui.ttsRate;
+        ttsAudio.play().catch(() => {
+          showToast("请点击下方音频播放条上的播放键开始朗读。");
+        });
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        showToast("这条自定义新闻暂未内嵌音频，请点击「打开原视频」跟读。");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      let i = 0;
+      const next = () => {
+        if (i >= item.sentences.length) {
+          state.ui.activeSentenceIdx = -1;
+          highlightActiveSentence();
+          return;
+        }
+        const cur = i++;
+        speakJapanese(item.sentences[cur].jp, cur, next);
+      };
+      next();
+    }
+
+    function highlightActiveSentence() {
+      document.querySelectorAll(".sentence-row").forEach((el) => {
+        const idx = Number(el.dataset.idx);
+        if (idx === state.ui.activeSentenceIdx) {
+          el.classList.add("sentence-active");
+        } else {
+          el.classList.remove("sentence-active");
+        }
+      });
+    }
+
+    function normalizeJp(str) {
+      return String(str || "")
+        .replace(/[「」『』、。！？・（）()［］\[\],.!?\s　“”"'’：:；;〜~…―ー-]/g, (m) => (m === "ー" ? "ー" : ""))
+        .trim();
+    }
+
+    // Character-level LCS diff for Japanese self-check
+    function diffJpChars(refRaw, hypRaw) {
+      const a = [...normalizeJp(refRaw)];
+      const b = [...normalizeJp(hypRaw)];
+      if (!a.length) return { score: 0, refHtml: "", hypHtml: "" };
+      if (!b.length) return { score: 0, refHtml: escapeHtml(refRaw), hypHtml: "" };
+
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const matchLen = dp[0][0];
+      const score = Math.round((matchLen / Math.max(m, n)) * 100);
+
+      let i = 0, j = 0;
+      let refParts = [], hypParts = [];
+      while (i < m && j < n) {
+        if (a[i] === b[j]) {
+          refParts.push(`<span class="text-emerald-700">${escapeHtml(a[i])}</span>`);
+          hypParts.push(`<span class="text-emerald-700">${escapeHtml(b[j])}</span>`);
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          refParts.push(`<span class="bg-rose-100 text-rose-700 rounded px-0.5 line-through decoration-rose-400">${escapeHtml(a[i])}</span>`);
+          i++;
+        } else {
+          hypParts.push(`<span class="bg-amber-100 text-amber-800 rounded px-0.5 font-medium">${escapeHtml(b[j])}</span>`);
+          j++;
+        }
+      }
+      while (i < m) {
+        refParts.push(`<span class="bg-rose-100 text-rose-700 rounded px-0.5 line-through decoration-rose-400">${escapeHtml(a[i])}</span>`);
+        i++;
+      }
+      while (j < n) {
+        hypParts.push(`<span class="bg-amber-100 text-amber-800 rounded px-0.5 font-medium">${escapeHtml(b[j])}</span>`);
+        j++;
+      }
+      return { score, refHtml: refParts.join(""), hypHtml: hypParts.join("") };
+    }
+
+    function getPaceSummary(refDur, userDur) {
+      if (!refDur || !userDur || refDur <= 0) return null;
+      const diffPct = Math.round(((userDur - refDur) / refDur) * 100);
+      let label = "节奏接近 ✓";
+      let cls = "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (diffPct > 20) {
+        label = `偏慢 +${diffPct}%`;
+        cls = "bg-amber-50 text-amber-800 border-amber-200";
+      } else if (diffPct < -20) {
+        label = `偏快 ${diffPct}%`;
+        cls = "bg-sky-50 text-sky-800 border-sky-200";
+      }
+      const maxD = Math.max(refDur, userDur, 0.1);
+      return {
+        label,
+        cls,
+        refPct: Math.round((refDur / maxD) * 100),
+        userPct: Math.round((userDur / maxD) * 100),
+        refText: refDur.toFixed(1) + "s",
+        userText: userDur.toFixed(1) + "s"
+      };
+    }
+
+    function buildSelfCheckHtml({ recKey, refText, refDuration, userDuration, transcript, asrNote, isFull = false }) {
+      const pace = getPaceSummary(refDuration, userDuration);
+      const hasTrans = transcript && transcript.trim().length > 0;
+      const diff = hasTrans ? diffJpChars(refText, transcript) : null;
+      const abPlaying = abActiveKey === recKey;
+
+      return `
+        <div class="mt-1.5 p-2.5 rounded-xl bg-white border border-stone-200 space-y-2 text-[11px]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 font-semibold text-stone-700">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-[#c8102e]"></i>
+              免 API 本地自查
+            </div>
+            <button data-ab-key="${escapeHtml(recKey)}" class="ab-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+              abPlaying
+                ? "bg-stone-900 text-white border-stone-900"
+                : "bg-rose-50 text-[#c8102e] border-rose-200 hover:bg-rose-100"
+            }">
+              <i data-lucide="${abPlaying ? "square" : "repeat"}" class="w-3 h-3"></i>
+              ${abPlaying ? "停止 A/B 对照" : "A/B 原声对照连播"}
+            </button>
+          </div>
+
+          ${pace ? `
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <span class="text-stone-500">时长语速对比</span>
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${pace.cls}">${pace.label}</span>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-9 text-stone-400 shrink-0">原句</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-stone-400" style="width:${pace.refPct}%"></div>
+                  </div>
+                  <span class="w-9 text-right font-mono text-stone-600 shrink-0">${pace.refText}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-9 text-stone-400 shrink-0">你的</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-[#c8102e]" style="width:${pace.userPct}%"></div>
+                  </div>
+                  <span class="w-9 text-right font-mono text-stone-800 font-semibold shrink-0">${pace.userText}</span>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="text-stone-400">正在计算录音时长…（若为自定义无音频新闻则跳过时长对比）</div>
+          `}
+
+          <div class="pt-1.5 border-t border-stone-100 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-stone-500 font-medium">语音转写逐字比对</span>
+              <div class="flex items-center gap-1.5">
+                ${diff ? `<span class="px-1.5 py-0.5 rounded bg-stone-900 text-white text-[10px] font-semibold">匹配度 ${diff.score}%</span>` : ""}
+                <button data-asr-key="${escapeHtml(recKey)}" class="standalone-asr-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold transition ${
+                  standaloneAsrKey === recKey
+                    ? "bg-[#c8102e] text-white border-[#c8102e]"
+                    : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100"
+                }">
+                  <i data-lucide="mic" class="w-3 h-3"></i>
+                  ${standaloneAsrKey === recKey ? "正在听写…点此停止" : "单独语音听写"}
+                </button>
+              </div>
+            </div>
+            ${diff ? `
+              <div class="p-2 rounded-lg bg-stone-50 border border-stone-100 space-y-1 font-jp text-xs leading-relaxed">
+                <div><span class="text-[10px] text-stone-400 font-sans mr-1">原文</span>${diff.refHtml}</div>
+                <div><span class="text-[10px] text-stone-400 font-sans mr-1">识别</span>${diff.hypHtml}</div>
+              </div>
+              <div class="text-[10px] text-stone-400">绿字=一致 · <span class="text-rose-600">红线=漏读/差异</span> · <span class="text-amber-700">黄底=识别多出/替换</span></div>
+            ` : `
+              <div class="text-[10px] text-amber-700 bg-amber-50/70 border border-amber-100 rounded-lg px-2 py-1.5 leading-relaxed">
+                ${escapeHtml(asrNote || "录完音时可能因麦克风被录音占用而未返回转写。你可以点右上角「单独语音听写」重试，或直接点下面输入框用手机键盘的「🎤 语音输入（日语）」读入后点比对。")}
+              </div>
+            `}
+            <div class="flex gap-1.5">
+              <input data-manual-key="${escapeHtml(recKey)}" type="text" value="${escapeHtml(transcript || "")}" placeholder="用键盘语音输入日语或粘贴转写文本…" class="manual-asr-input flex-1 px-2 py-1.5 rounded-md border border-stone-200 font-jp text-xs focus:outline-none focus:ring-1 focus:ring-stone-400" />
+              <button data-manual-apply="${escapeHtml(recKey)}" class="manual-asr-btn px-3 py-1.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-semibold shrink-0">比对</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function stopABCompare() {
+      if (abGapTimer) {
+        clearTimeout(abGapTimer);
+        abGapTimer = null;
+      }
+      if (abUserAudio) {
+        abUserAudio.pause();
+        abUserAudio.onended = null;
+      }
+      if (abActiveKey) {
+        abActiveKey = null;
+        stopTTS();
+        document.querySelectorAll(".ab-btn").forEach((b) => {
+          b.className = "ab-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition bg-rose-50 text-[#c8102e] border-rose-200 hover:bg-rose-100";
+          b.innerHTML = `<i data-lucide="repeat" class="w-3 h-3"></i>A/B 原声对照连播`;
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function toggleStandaloneAsr(recKey) {
+      if (standaloneAsrKey === recKey && standaloneSpeechRec) {
+        try { standaloneSpeechRec.stop(); } catch (e) {}
+        return;
+      }
+      if (standaloneSpeechRec) {
+        try { standaloneSpeechRec.abort(); } catch (e) {}
+        standaloneSpeechRec = null;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast("当前浏览器不支持 SpeechRecognition，可用下方输入框或手机输入法语音听写。");
+        return;
+      }
+
+      standaloneAsrKey = recKey;
+      let captured = "";
+      let errReason = "";
+      const updateTarget = (txt, note) => {
+        if (recKey.startsWith("full:")) {
+          if (txt !== null) fullRecMeta.transcript = txt;
+          if (note !== null) fullRecMeta.asrNote = note;
+        } else if (sentenceRecordings[recKey]) {
+          if (txt !== null) sentenceRecordings[recKey].transcript = txt;
+          if (note !== null) sentenceRecordings[recKey].asrNote = note;
+        }
+      };
+
+      const rec = new SR();
+      standaloneSpeechRec = rec;
+      rec.lang = "ja-JP";
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onresult = (ev) => {
+        let txt = "";
+        for (let i = 0; i < ev.results.length; i++) {
+          txt += ev.results[i][0].transcript;
+        }
+        captured = txt.trim();
+        if (captured) {
+          updateTarget(captured, "");
+          renderStudioDetail();
+        }
+      };
+
+      rec.onerror = (ev) => {
+        const code = (ev && ev.error) || "unknown";
+        const reasonMap = {
+          "no-speech": "未检测到语音，请靠近麦克风重试。",
+          "audio-capture": "麦克风不可用或被占用。",
+          "not-allowed": "未获得麦克风识别权限（当前预览环境可能限制了内置语音识别）。",
+          "service-not-allowed": "当前预览环境禁用了系统语音识别服务。",
+          "network": "语音识别网络请求失败，请检查网络连接。",
+          "aborted": "识别已取消。"
+        };
+        errReason = reasonMap[code] || `语音识别返回异常 (${code})。`;
+        updateTarget(captured || "", errReason);
+      };
+
+      rec.onend = () => {
+        const doneKey = standaloneAsrKey;
+        standaloneAsrKey = null;
+        standaloneSpeechRec = null;
+        if (!captured && !errReason && doneKey) {
+          updateTarget("", "未识别出文字，请确认麦克风可用，或直接点击输入框用手机键盘「日语语音输入」读入后点比对。");
+        }
+        renderStudioDetail();
+        if (captured) showToast("识别完成，已生成逐字比对！");
+      };
+
+      try {
+        renderStudioDetail();
+        rec.start();
+        showToast("正在听写（日语）… 请朗读本句，说完自动停。");
+      } catch (e) {
+        standaloneAsrKey = null;
+        standaloneSpeechRec = null;
+        updateTarget("", "当前浏览器环境无法启动内置语音识别，建议直接点输入框用手机键盘的语音输入。");
+        renderStudioDetail();
+      }
+    }
+
+    function playABCompare(recKey, item, idx, userUrl) {
+      if (abActiveKey === recKey) {
+        stopABCompare();
+        showToast("已停止 A/B 对照");
+        return;
+      }
+      stopABCompare();
+      stopTTS();
+      const visPlayer = document.getElementById("inline-tts-player");
+      if (visPlayer) visPlayer.pause();
+
+      if (!item || !EMBEDDED_AUDIO[item.id] || !userUrl) {
+        showToast("请确认该新闻有原声音频且你已完成录音。");
+        return;
+      }
+
+      abActiveKey = recKey;
+      const btn = document.querySelector(`.ab-btn[data-ab-key="${recKey}"]`);
+      if (btn) {
+        btn.className = "ab-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition bg-stone-900 text-white border-stone-900";
+        btn.innerHTML = `<i data-lucide="square" class="w-3 h-3"></i>停止 A/B 对照`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      const startSequence = () => {
+        if (abActiveKey !== recKey) return;
+        const range = idx >= 0 ? getSentenceRange(item, idx, ttsAudio) : { start: 0, end: ttsAudio.duration || 0 };
+        ttsAudio.playbackRate = state.ui.ttsRate;
+        ttsAudio.currentTime = range.start;
+        showToast("A：播放原句…");
+
+        const cleanupWatcher = () => {
+          ttsAudio.removeEventListener("timeupdate", onATick);
+          ttsAudio.removeEventListener("ended", onAEnd);
+        };
+
+        const proceedToB = () => {
+          cleanupWatcher();
+          ttsAudio.pause();
+          if (abActiveKey !== recKey) return;
+          showToast("停顿 0.5 秒后播放你的录音…");
+          abGapTimer = setTimeout(() => {
+            if (abActiveKey !== recKey) return;
+            showToast("B：播放你的录音…");
+            abUserAudio.src = userUrl;
+            abUserAudio.playbackRate = 1.0;
+            abUserAudio.onended = () => {
+              stopABCompare();
+              showToast("A/B 对照播放完毕");
+            };
+            abUserAudio.play().catch(() => {
+              stopABCompare();
+              showToast("无法自动播放录音，请手动点回放条。");
+            });
+          }, 500);
+        };
+
+        const onATick = () => {
+          if (abActiveKey !== recKey) { cleanupWatcher(); return; }
+          if (idx >= 0 && range.end > range.start && ttsAudio.currentTime >= range.end) {
+            proceedToB();
+          }
+        };
+        const onAEnd = () => proceedToB();
+
+        ttsAudio.addEventListener("timeupdate", onATick);
+        ttsAudio.addEventListener("ended", onAEnd);
+        ttsAudio.play().catch(() => {
+          cleanupWatcher();
+          stopABCompare();
+          showToast("请先点一次页面音频条播放键解锁自动播放。");
+        });
+      };
+
+      if (ensureAudioLoaded(item)) {
+        if (ttsAudio.readyState >= 1) {
+          startSequence();
+        } else {
+          ttsAudio.addEventListener("loadedmetadata", startSequence, { once: true });
+          ttsAudio.load();
+        }
+      }
+    }
+
+    function renderPitchLine(notation) {
+      if (!notation) return "";
+      const phrases = String(notation).trim().split(/\s+/);
+      return phrases.map((ph) => {
+        const chars = [...ph];
+        let mode = "l"; // l | h
+        const moras = [];
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ch === "^") { mode = "h"; continue; }
+          if (ch === "_") { mode = "l"; continue; }
+          if (ch === "＼" || ch === "\\") {
+            if (moras.length) { moras[moras.length - 1].drop = true; }
+            mode = "l";
+            continue;
+          }
+          const isSmall = "ゃゅょぁぃぅぇぉャュョァィゥェォ".includes(ch);
+          if (isSmall && moras.length) {
+            moras[moras.length - 1].text += ch;
+          } else {
+            moras.push({ text: ch, high: mode === "h", drop: false });
+          }
+        }
+        const inner = moras.map((m) => {
+          const cls = m.drop ? "mora mora-d" : (m.high ? "mora mora-h" : "mora mora-l");
+          return `<span class="${cls}">${escapeHtml(m.text)}</span>`;
+        }).join("");
+        return `<span class="pitch-phrase font-jp">${inner}</span>`;
+      }).join("");
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    // =========================================================================
+    // Rendering
+    // =========================================================================
+    function populateFilterOptions() {
+      const dates = [...new Set(state.news.map((n) => n.date))].sort().reverse();
+      const sources = [...new Set(state.news.map((n) => n.source))];
+
+      const dateSel = document.getElementById("filter-date");
+      const curDate = dateSel.value || state.filters.date;
+      dateSel.innerHTML = `<option value="all">全部日期</option>` + dates.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      dateSel.value = dates.includes(curDate) || curDate === "all" ? curDate : "all";
+
+      const srcSel = document.getElementById("filter-source");
+      const curSrc = srcSel.value || state.filters.source;
+      srcSel.innerHTML = `<option value="all">全部来源</option>` + sources.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      srcSel.value = sources.includes(curSrc) || curSrc === "all" ? curSrc : "all";
+    }
+
+    function renderHeaderStats() {
+      const total = state.news.length;
+      const done = state.news.filter((n) => getStatus(n.id) === "done").length;
+      document.getElementById("header-done-count").textContent = done;
+      document.getElementById("header-total-count").textContent = total;
+    }
+
+    function renderNewsList(filtered) {
+      const listEl = document.getElementById("news-list");
+      document.getElementById("list-count-label").textContent = `显示 ${filtered.length} 条`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-xs text-stone-500">
+            没有符合筛选条件的新闻，试试切换筛选条件或点击右上角「新增新闻」。
+          </div>`;
+        return;
+      }
+
+      if (!filtered.some((x) => x.id === state.selectedId)) {
+        state.selectedId = filtered[0].id;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const active = item.id === state.selectedId;
+        const st = STATUS_META[getStatus(item.id)];
+        return `
+          <button data-id="${escapeHtml(item.id)}" class="news-card w-full text-left p-4 rounded-2xl border transition shadow-soft ${
+            active
+              ? "bg-white border-stone-900 ring-1 ring-stone-900"
+              : "bg-white border-stone-200 hover:border-stone-400"
+          }">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold truncate ${getSourceBadgeClass(item.source)}">
+                  ${escapeHtml(item.source)}
+                </span>
+                <span class="text-[11px] text-stone-400 shrink-0">${escapeHtml(item.date)}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${st.cls}">${st.label}</span>
+            </div>
+            <h3 class="text-sm font-bold text-stone-900 font-jp leading-snug line-clamp-2">${escapeHtml(item.title)}</h3>
+            <div class="mt-2.5 flex items-center justify-between text-[11px] text-stone-500">
+              <div class="flex items-center gap-2">
+                <span>${escapeHtml(item.category)}</span>
+                <span>·</span>
+                <span class="font-medium text-stone-700">${escapeHtml(item.level)}</span>
+              </div>
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                ${escapeHtml(item.duration || item.mediaType || "音视频")}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".news-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopABCompare();
+          stopTTS();
+          state.selectedId = btn.dataset.id;
+          renderStudioDetail();
+          renderNewsList(getFilteredNews());
+        });
+      });
+    }
+
+    function renderStudioDetail() {
+      const container = document.getElementById("studio-detail");
+      const item = state.news.find((n) => n.id === state.selectedId);
+      if (!item) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-sm text-stone-500">请从左侧选择一条新闻开始练习。</div>`;
+        return;
+      }
+
+      const st = getStatus(item.id);
+      const note = getNote(item.id);
+      const vocabList = item.vocab || [];
+
+      container.innerHTML = `
+        <!-- Top Article Meta Card -->
+        <article class="bg-white rounded-2xl border border-stone-200 shadow-soft p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md border text-xs font-semibold ${getSourceBadgeClass(item.source)}">
+                ${escapeHtml(item.source)}
+              </span>
+              ${item.program ? `<span class="text-xs text-stone-500">${escapeHtml(item.program)}</span>` : ""}
+              <span class="text-xs text-stone-300">|</span>
+              <span class="text-xs text-stone-600 font-medium">${escapeHtml(item.date)}</span>
+              <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[11px] font-semibold">${escapeHtml(item.level)}</span>
+            </div>
+
+            <!-- Practice Status Switch -->
+            <div class="inline-flex rounded-lg bg-stone-100 p-0.5 text-[11px]">
+              ${["todo", "practicing", "done"].map((k) => `
+                <button data-set-status="${k}" class="px-2.5 py-1 rounded-md font-medium transition ${
+                  st === k ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"
+                }">${STATUS_META[k].label}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <h2 class="text-lg sm:text-xl font-bold text-stone-900 font-jp-serif leading-snug">
+            ${escapeHtml(item.title)}
+          </h2>
+
+          ${item.summary ? `<p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${escapeHtml(item.summary)}</p>` : ""}
+
+          <!-- Media & Playback Controls -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-100">
+            ${item.url ? `
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#c8102e] hover:bg-[#a90d26] text-white text-xs font-semibold transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                打开原${escapeHtml(item.mediaType || "视频")}（${escapeHtml(item.duration || "YouTube")}）
+              </a>
+            ` : ""}
+
+            <button id="btn-tts-full" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              朗读全文
+            </button>
+            <button id="btn-tts-stop" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-medium transition">
+              <i data-lucide="square" class="w-3 h-3"></i>
+              停止
+            </button>
+
+            <div class="flex items-center gap-1 ml-auto bg-stone-100 rounded-xl p-0.5 text-[11px]">
+              ${[0.75, 1.0, 1.2].map((r) => `
+                <button data-rate="${r}" class="rate-btn px-2 py-1 rounded-lg font-medium transition ${
+                  state.ui.ttsRate === r ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"
+                }">${r}x</button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${EMBEDDED_AUDIO[item.id] ? `
+            <div class="mt-3 p-3 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-1.5 text-xs font-semibold text-stone-700 shrink-0">
+                <i data-lucide="headphones" class="w-4 h-4 text-[#c8102e]"></i>
+                内嵌日语播报音频
+              </div>
+              <audio id="inline-tts-player" controls src="${EMBEDDED_AUDIO[item.id]}" class="h-9 flex-1 min-w-[200px]"></audio>
+              <span class="text-[11px] text-stone-500 shrink-0">支持调速与拖动进度</span>
+            </div>
+          ` : ""}
+        </article>
+
+        <!-- Script / Transcript Card -->
+        <section class="bg-white rounded-2xl border border-stone-200 shadow-soft p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-stone-900 flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4 text-stone-500"></i>
+                广播文本
+              </h3>
+              <div class="inline-flex rounded-lg bg-stone-100 p-0.5 text-[11px]" role="group" aria-label="逐句播放模式">
+                ${[
+                  { k: "continuous", label: "整篇连播" },
+                  { k: "loop", label: "单句循环" },
+                  { k: "once", label: "单句一次" }
+                ].map((m) => `
+                  <button data-play-mode="${m.k}" class="play-mode-btn px-2.5 py-1 rounded-md font-medium transition ${
+                    state.ui.playMode === m.k ? "bg-white text-[#c8102e] shadow-sm font-semibold" : "text-stone-500 hover:text-stone-800"
+                  }">${m.label}</button>
+                `).join("")}
+              </div>
+              <div class="inline-flex rounded-lg bg-stone-100 p-0.5 text-[11px]" role="group" aria-label="练习范围">
+                ${[
+                  { k: "sentence", label: "单句跟读/复述" },
+                  { k: "full", label: "整篇跟读/复述" }
+                ].map((sc) => `
+                  <button data-scope="${sc.k}" class="scope-btn px-2.5 py-1 rounded-md font-medium transition ${
+                    state.ui.practiceScope === sc.k ? "bg-stone-900 text-white shadow-sm font-semibold" : "text-stone-500 hover:text-stone-800"
+                  }">${sc.label}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button id="toggle-pitch" class="px-2.5 py-1 rounded-lg border transition ${
+                state.ui.showPitch ? "bg-[#c8102e] text-white border-[#c8102e]" : "bg-white text-stone-600 border-stone-200 hover:bg-stone-50"
+              }">声调线</button>
+              <button id="toggle-zh" class="px-2.5 py-1 rounded-lg border transition ${
+                state.ui.showZh ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-200 hover:bg-stone-50"
+              }">中文参考</button>
+              <button id="toggle-vocab" class="px-2.5 py-1 rounded-lg border transition ${
+                state.ui.showVocab ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-600 border-stone-200 hover:bg-stone-50"
+              }">重点词汇</button>
+
+              <button id="btn-copy-jp" class="px-2.5 py-1 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 transition flex items-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+                复制日文
+              </button>
+            </div>
+          </div>
+
+          ${state.ui.showPitch && ((Array.isArray(item.pitchLines) && item.pitchLines.length) || PITCH_DATA[item.id]) ? `
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-stone-500 px-1">
+              <span>声调说明：</span>
+              <span class="inline-flex items-center gap-1"><span class="mora mora-h">あ</span> 高音拍</span>
+              <span class="inline-flex items-center gap-1"><span class="mora mora-d">あ</span> 降调核（后面变低）</span>
+              <span class="inline-flex items-center gap-1"><span class="mora mora-l">あ</span> 低音拍</span>
+            </div>
+          ` : ""}
+          <div class="divide-y divide-stone-100 rounded-xl border border-stone-100 overflow-hidden">
+            ${item.sentences.map((s, idx) => {
+              const shadowKey = `${item.id}:${idx}:shadow`;
+              const retellKey = `${item.id}:${idx}:retell`;
+              const shadowRec = sentenceRecordings[shadowKey];
+              const retellRec = sentenceRecordings[retellKey];
+              const isRecShadow = isRecording && activeRecTarget && activeRecTarget.itemId === item.id && activeRecTarget.idx === idx && activeRecTarget.mode === "shadow";
+              const isRecRetell = isRecording && activeRecTarget && activeRecTarget.itemId === item.id && activeRecTarget.idx === idx && activeRecTarget.mode === "retell";
+              const showJpText = !(isRecRetell && state.ui.practiceScope === "sentence");
+              return `
+              <div data-idx="${idx}" class="sentence-row w-full text-left px-3.5 sm:px-4 py-3 hover:bg-stone-50/70 transition flex flex-col gap-2 ${
+                idx === state.ui.activeSentenceIdx ? "sentence-active" : ""
+              }">
+                <div class="sentence-play-area cursor-pointer flex flex-col gap-1.5" data-idx="${idx}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono text-stone-400">${escapeHtml(s.time || "")}</span>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#c8102e]">
+                      <i data-lucide="play" class="w-3 h-3"></i>
+                      播放原句
+                    </span>
+                  </div>
+                  ${showJpText ? `
+                    ${state.ui.showPitch && ((Array.isArray(item.pitchLines) && item.pitchLines[idx]) || (PITCH_DATA[item.id] && PITCH_DATA[item.id][idx])) ? `
+                      <div class="pt-0.5 pb-1 flex flex-wrap items-end" title="红线上划=高音拍，右侧竖线=降调核">
+                        ${renderPitchLine((Array.isArray(item.pitchLines) && item.pitchLines[idx]) || PITCH_DATA[item.id][idx])}
+                      </div>
+                    ` : ""}
+                    <span class="text-[15px] text-stone-900 font-jp font-medium leading-relaxed">${escapeHtml(s.jp)}</span>
+                  ` : `
+                    <span class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">脱稿复述录音中… 已暂时隐藏日文原文，看中文提示复述即可。</span>
+                  `}
+                  ${state.ui.showZh && s.zh ? `
+                    <span class="text-xs sm:text-[13px] text-stone-500 leading-relaxed">${escapeHtml(s.zh)}</span>
+                  ` : ""}
+                </div>
+
+                ${state.ui.practiceScope === "sentence" ? `
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <button data-srec-idx="${idx}" data-srec-mode="shadow" class="srec-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+                      isRecShadow
+                        ? "bg-[#c8102e] text-white border-[#c8102e]"
+                        : "bg-white text-stone-700 border-stone-200 hover:bg-stone-100"
+                    }">
+                      <span class="w-1.5 h-1.5 rounded-full ${isRecShadow ? "bg-white rec-dot" : "bg-[#c8102e]"}"></span>
+                      ${isRecShadow ? `停止跟读 (${formatTimer(recordSeconds)})` : "跟读录音"}
+                    </button>
+                    <button data-srec-idx="${idx}" data-srec-mode="retell" class="srec-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+                      isRecRetell
+                        ? "bg-stone-900 text-white border-stone-900"
+                        : "bg-white text-stone-700 border-stone-200 hover:bg-stone-100"
+                    }">
+                      <span class="w-1.5 h-1.5 rounded-full ${isRecRetell ? "bg-rose-400 rec-dot" : "bg-stone-500"}"></span>
+                      ${isRecRetell ? `停止复述 (${formatTimer(recordSeconds)})` : "脱稿复述"}
+                    </button>
+
+                    ${(shadowRec || retellRec) ? `
+                      <button data-scopy-idx="${idx}" class="scopy-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition ml-auto">
+                        <i data-lucide="clipboard-check" class="w-3 h-3"></i>
+                        复制本句纠音
+                      </button>
+                    ` : ""}
+                  </div>
+
+                  ${shadowRec ? `
+                    <div class="flex flex-col gap-1 px-2.5 py-2 rounded-lg bg-rose-50/60 border border-rose-100">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-semibold text-[#c8102e] shrink-0">跟读</span>
+                        <audio controls src="${shadowRec.url}" class="h-7 flex-1 min-w-[160px]"></audio>
+                        <a href="${shadowRec.url}" download="${escapeHtml(item.id)}-s${idx+1}-shadow.${shadowRec.mime.includes('mp4') ? 'm4a' : 'webm'}" class="text-[11px] font-medium text-stone-600 hover:text-stone-900 underline shrink-0">下载</a>
+                      </div>
+                      ${buildSelfCheckHtml({
+                        recKey: shadowKey,
+                        refText: s.jp,
+                        refDuration: shadowRec.refDuration,
+                        userDuration: shadowRec.duration || shadowRec.seconds,
+                        transcript: shadowRec.transcript,
+                        asrNote: shadowRec.asrNote
+                      })}
+                    </div>
+                  ` : ""}
+                  ${retellRec ? `
+                    <div class="flex flex-col gap-1 px-2.5 py-2 rounded-lg bg-stone-100/80 border border-stone-200">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[10px] font-semibold text-stone-700 shrink-0">复述</span>
+                        <audio controls src="${retellRec.url}" class="h-7 flex-1 min-w-[160px]"></audio>
+                        <a href="${retellRec.url}" download="${escapeHtml(item.id)}-s${idx+1}-retell.${retellRec.mime.includes('mp4') ? 'm4a' : 'webm'}" class="text-[11px] font-medium text-stone-600 hover:text-stone-900 underline shrink-0">下载</a>
+                      </div>
+                      ${buildSelfCheckHtml({
+                        recKey: retellKey,
+                        refText: s.jp,
+                        refDuration: retellRec.refDuration,
+                        userDuration: retellRec.duration || retellRec.seconds,
+                        transcript: retellRec.transcript,
+                        asrNote: retellRec.asrNote
+                      })}
+                    </div>
+                  ` : ""}
+                ` : ""}
+              </div>
+            `;
+            }).join("")}
+          </div>
+
+          ${state.ui.showZh && !item.sentences.some((s) => s.zh) && item.zh ? `
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100 text-xs sm:text-sm text-stone-700 leading-relaxed">
+              <div class="text-[11px] font-semibold text-amber-800 mb-1">中文参考大意</div>
+              ${escapeHtml(item.zh)}
+            </div>
+          ` : ""}
+
+          ${state.ui.showVocab && vocabList.length ? `
+            <div class="pt-2">
+              <div class="text-xs font-semibold text-stone-500 mb-2">N2 / N1 高频新闻表达</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${vocabList.map((v) => `
+                  <div class="px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-100 flex flex-col gap-1">
+                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span class="font-jp font-bold text-sm text-stone-900">${escapeHtml(v.word)}</span>
+                      <span class="font-jp text-[11px] text-stone-500">${escapeHtml(v.reading)}</span>
+                    </div>
+                    <span class="text-xs text-stone-600">${escapeHtml(v.meaning)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </section>
+
+        <!-- Speaking Recording Studio Card -->
+        <section class="bg-white rounded-2xl border border-stone-200 shadow-soft p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-stone-900 flex items-center gap-2">
+                <i data-lucide="mic" class="w-4 h-4 text-[#c8102e]"></i>
+                ${state.ui.practiceScope === "full" ? "整篇录音练习（当前模式）" : "整篇录音练习 &amp; 复述笔记"}
+              </h3>
+              <p class="text-xs text-stone-500 mt-0.5">在页面内直接录音自查，或下载录音文件发送给我，我会帮你纠正发音、停顿和表达。</p>
+            </div>
+            <div class="flex items-center gap-1 bg-stone-100 p-0.5 rounded-lg text-[11px]">
+              ${["跟读 (Shadowing)", "脱稿复述 (Retelling)"].map((mode) => `
+                <button data-mode="${mode}" class="mode-btn px-2.5 py-1 rounded-md font-medium transition ${
+                  state.ui.practiceMode === mode ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"
+                }">${mode}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${item.retellPrompt ? `
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-100 text-xs text-sky-900 leading-relaxed">
+              <strong class="font-semibold">口语任务提示：</strong>${escapeHtml(item.retellPrompt)}
+            </div>
+          ` : ""}
+
+          <div class="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-stone-50 border border-stone-200/80">
+            <button id="btn-record-toggle" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+              isRecording
+                ? "bg-stone-900 text-white hover:bg-stone-800"
+                : "bg-[#c8102e] text-white hover:bg-[#a90d26]"
+            }">
+              <span class="w-2.5 h-2.5 rounded-full ${isRecording ? "bg-rose-400 rec-dot" : "bg-white"}"></span>
+              ${isRecording ? "停止录音" : "开始录音"}
+            </button>
+            <span id="record-timer" class="text-xs font-mono text-stone-600">${formatTimer(recordSeconds)}</span>
+            ${recordingUrl ? `
+              <audio controls src="${recordingUrl}" class="h-8 flex-1 min-w-[180px]"></audio>
+              <a id="btn-download-rec" href="${recordingUrl}" download="${escapeHtml(item.id)}-practice.${recordingBlobType.includes("mp4") ? "m4a" : "webm"}"
+                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-medium text-stone-700 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                下载录音
+              </a>
+              <div class="w-full">
+                ${buildSelfCheckHtml({
+                  recKey: `full:${item.id}`,
+                  refText: item.sentences.map((x) => x.jp).join(""),
+                  refDuration: fullRecMeta.refDuration,
+                  userDuration: fullRecMeta.duration,
+                  transcript: fullRecMeta.transcript,
+                  asrNote: fullRecMeta.asrNote,
+                  isFull: true
+                })}
+              </div>
+            ` : `
+              <span class="text-xs text-stone-400">录制完成后可在此回放与下载（录音仅保存在你的浏览器内存中）。</span>
+            `}
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-medium text-stone-600 block">我的复述笔记 / 卡壳单词（可选，自动保存）</label>
+            <textarea id="practice-note" rows="3" placeholder="记录你觉得难读的长音/促音、卡壳的词，或写下你的日文复述草稿…" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm font-jp focus:outline-none focus:ring-2 focus:ring-stone-300">${escapeHtml(note)}</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-stone-500">发录音给我时顺便贴上这条信息，点评会更精准</span>
+            <button id="btn-copy-prompt" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold transition">
+              <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+              复制纠音提示模板
+            </button>
+          </div>
+        </section>
+      `;
+
+      // Bind Detail Events
+      container.querySelectorAll("[data-set-status]").forEach((btn) => {
+        btn.addEventListener("click", () => setStatus(item.id, btn.dataset.setStatus));
+      });
+
+      const inlinePlayer = document.getElementById("inline-tts-player");
+      if (inlinePlayer) {
+        inlinePlayer.playbackRate = state.ui.ttsRate;
+        inlinePlayer.addEventListener("play", () => {
+          if (!ttsAudio.paused) ttsAudio.pause();
+        });
+        inlinePlayer.addEventListener("timeupdate", () => {
+          handleSegmentPlaybackTick(inlinePlayer);
+        });
+        inlinePlayer.addEventListener("ended", () => {
+          if (state.ui.playMode === "loop" && segmentBounds) {
+            inlinePlayer.currentTime = segmentBounds.start;
+            inlinePlayer.play().catch(() => {});
+          }
+        });
+      }
+
+      container.querySelectorAll(".rate-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ui.ttsRate = Number(btn.dataset.rate);
+          if (ttsAudio) ttsAudio.playbackRate = state.ui.ttsRate;
+          if (inlinePlayer) inlinePlayer.playbackRate = state.ui.ttsRate;
+          container.querySelectorAll(".rate-btn").forEach((b) => {
+            const active = Number(b.dataset.rate) === state.ui.ttsRate;
+            b.className = `rate-btn px-2 py-1 rounded-lg font-medium transition ${
+              active ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"
+            }`;
+          });
+        });
+      });
+
+      container.querySelectorAll(".ab-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.abKey;
+          if (key.startsWith("full:")) {
+            playABCompare(key, item, -1, recordingUrl);
+          } else {
+            const parts = key.split(":");
+            const idx = Number(parts[1]);
+            const rec = sentenceRecordings[key];
+            if (rec) playABCompare(key, item, idx, rec.url);
+          }
+        });
+      });
+
+      container.querySelectorAll(".standalone-asr-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleStandaloneAsr(btn.dataset.asrKey);
+        });
+      });
+
+      container.querySelectorAll(".manual-asr-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.manualApply;
+          const inp = container.querySelector(`.manual-asr-input[data-manual-key="${key}"]`);
+          const val = inp ? inp.value.trim() : "";
+          if (key.startsWith("full:")) {
+            fullRecMeta.transcript = val;
+          } else if (sentenceRecordings[key]) {
+            sentenceRecordings[key].transcript = val;
+          }
+          renderStudioDetail();
+          showToast(val ? "已更新逐字比对结果" : "已清空转写文字");
+        });
+      });
+
+      container.querySelectorAll(".play-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ui.playMode = btn.dataset.playMode;
+          const activeIdx = state.ui.activeSentenceIdx >= 0 ? state.ui.activeSentenceIdx : 0;
+          const player = inlinePlayer || ttsAudio;
+          if ((state.ui.playMode === "once" || state.ui.playMode === "loop") && EMBEDDED_AUDIO[item.id] && player && player.readyState >= 1) {
+            const range = getSentenceRange(item, activeIdx, player);
+            segmentBounds = { idx: activeIdx, start: range.start, end: range.end };
+          } else {
+            segmentBounds = null;
+          }
+          container.querySelectorAll(".play-mode-btn").forEach((b) => {
+            const isAct = b.dataset.playMode === state.ui.playMode;
+            b.className = `play-mode-btn px-2.5 py-1 rounded-md font-medium transition ${
+              isAct ? "bg-white text-[#c8102e] shadow-sm font-semibold" : "text-stone-500 hover:text-stone-800"
+            }`;
+          });
+          const modeLabel = { continuous: "整篇连播", loop: "单句循环", once: "单句一次" }[state.ui.playMode];
+          showToast(`已切换为：${modeLabel}`);
+        });
+      });
+
+      container.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ui.practiceMode = btn.dataset.mode;
+          renderStudioDetail();
+        });
+      });
+
+      document.getElementById("btn-tts-full").addEventListener("click", () => speakFullArticle(item));
+      document.getElementById("btn-tts-stop").addEventListener("click", () => {
+        stopTTS();
+        if (inlinePlayer) inlinePlayer.pause();
+      });
+
+      container.querySelectorAll(".sentence-play-area").forEach((area) => {
+        area.addEventListener("click", () => {
+          const idx = Number(area.dataset.idx);
+          speakJapanese(item.sentences[idx].jp, idx);
+        });
+      });
+
+      container.querySelectorAll(".scope-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ui.practiceScope = btn.dataset.scope;
+          renderStudioDetail();
+          showToast(state.ui.practiceScope === "sentence" ? "已切换为：单句跟读 / 复述" : "已切换为：整篇跟读 / 复述");
+        });
+      });
+
+      container.querySelectorAll(".srec-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.srecIdx);
+          const mode = btn.dataset.srecMode;
+          toggleRecording({ itemId: item.id, idx, mode });
+        });
+      });
+
+      container.querySelectorAll(".scopy-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.scopyIdx);
+          const sent = item.sentences[idx];
+          const prompt = [
+            `【日语单句口语练习反馈请求】`,
+            `日期：${item.date}｜来源：${item.source}`,
+            `标题：${item.title}`,
+            `第 ${idx + 1} 句原文：${sent.jp}`,
+            sent.zh ? `中文释义：${sent.zh}` : "",
+            `练习内容：单句跟读 / 脱稿复述`,
+            `请根据我发送的本句录音，帮我纠正发音、促音长短音、语调起伏与自然停顿。`
+          ].filter(Boolean).join("\n");
+          copyText(prompt);
+        });
+      });
+
+      const tpBtn = document.getElementById("toggle-pitch");
+      if (tpBtn) {
+        tpBtn.addEventListener("click", () => {
+          state.ui.showPitch = !state.ui.showPitch;
+          renderStudioDetail();
+        });
+      }
+      document.getElementById("toggle-zh").addEventListener("click", () => {
+        state.ui.showZh = !state.ui.showZh;
+        renderStudioDetail();
+      });
+      document.getElementById("toggle-vocab").addEventListener("click", () => {
+        state.ui.showVocab = !state.ui.showVocab;
+        renderStudioDetail();
+      });
+      document.getElementById("btn-copy-jp").addEventListener("click", () => {
+        copyText(item.sentences.map((s) => s.jp).join("\n"));
+      });
+
+      document.getElementById("btn-record-toggle").addEventListener("click", () => toggleRecording(null));
+
+      const noteEl = document.getElementById("practice-note");
+      noteEl.addEventListener("input", () => setNote(item.id, noteEl.value));
+
+      document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+        const curNote = noteEl.value.trim();
+        const prompt = [
+          `【日语口语练习反馈请求】`,
+          `日期：${item.date}`,
+          `来源：${item.source}${item.program ? `（${item.program}）` : ""}`,
+          `标题：${item.title}`,
+          `练习模式：${state.ui.practiceMode}`,
+          curNote ? `我的复述/卡壳笔记：${curNote}` : "",
+          `请根据我发送的录音（或以上文字），从以下方面帮我纠正改进：1) 发音、长短音、促音与音调起伏；2) 断句与语速自然度；3) 更地道自然的表达替换。`
+        ].filter(Boolean).join("\n");
+        copyText(prompt);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTable(filtered) {
+      const tbody = document.getElementById("table-body");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-xs text-stone-500">没有符合筛选条件的新闻。</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map((item) => {
+        const st = STATUS_META[getStatus(item.id)];
+        return `
+          <tr class="hover:bg-stone-50/80 transition cursor-pointer table-row" data-id="${escapeHtml(item.id)}">
+            <td class="px-4 py-3.5 text-xs font-medium text-stone-600 whitespace-nowrap">${escapeHtml(item.date)}</td>
+            <td class="px-4 py-3.5">
+              <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold inline-block ${getSourceBadgeClass(item.source)}">
+                ${escapeHtml(item.source)}
+              </span>
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="font-jp font-bold text-stone-900 text-sm">${escapeHtml(item.title)}</div>
+              <div class="text-xs text-stone-500 mt-1 line-clamp-1">${escapeHtml(item.summary || item.sentences.map((s) => s.jp).join(" "))}</div>
+            </td>
+            <td class="px-4 py-3.5 text-xs font-semibold text-stone-700 whitespace-nowrap">${escapeHtml(item.level)}</td>
+            <td class="px-4 py-3.5 whitespace-nowrap" onclick="event.stopPropagation()">
+              ${item.url ? `
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-[#c8102e] hover:underline">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  ${escapeHtml(item.mediaType || "视频")} ${escapeHtml(item.duration || "")}
+                </a>
+              ` : `<span class="text-xs text-stone-400">无链接</span>`}
+            </td>
+            <td class="px-4 py-3.5 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${st.label}</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".table-row").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          state.selectedId = tr.dataset.id;
+          switchView("studio");
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPodcasts() {
+      const grid = document.getElementById("podcast-grid");
+      grid.innerHTML = OFFICIAL_PODCASTS.map((p) => `
+        <div class="rounded-2xl border border-stone-200 p-4 flex flex-col justify-between gap-4 hover:border-stone-400 transition bg-stone-50/40">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${p.badgeColor}">${escapeHtml(p.type)}</span>
+              <span class="text-[11px] font-semibold text-stone-500">${escapeHtml(p.level)}</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-stone-900 font-jp">${escapeHtml(p.name)}</h3>
+              <p class="text-[11px] text-stone-500">${escapeHtml(p.org)} · ${escapeHtml(p.cadence)}</p>
+            </div>
+            <p class="text-xs text-stone-600 leading-relaxed">${escapeHtml(p.desc)}</p>
+          </div>
+          <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-900 hover:text-white hover:border-stone-900 text-xs font-semibold text-stone-700 transition">
+            前往收听 / 阅读
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      `).join("");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchView(view) {
+      state.view = view;
+      document.getElementById("view-studio").classList.toggle("hidden", view !== "studio");
+      document.getElementById("view-table").classList.toggle("hidden", view !== "table");
+      document.getElementById("view-podcasts").classList.toggle("hidden", view !== "podcasts");
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        const active = btn.dataset.view === view;
+        btn.className = `view-tab px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 ${
+          active ? "font-semibold bg-stone-900 text-white" : "font-medium text-stone-600 hover:bg-stone-100"
+        }`;
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      populateFilterOptions();
+      renderHeaderStats();
+      const filtered = getFilteredNews();
+      renderNewsList(filtered);
+      renderStudioDetail();
+      renderTable(filtered);
+      renderPodcasts();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // Audio Recording (Browser MediaRecorder)
+    // =========================================================================
+    async function toggleRecording(target = null) {
+      if (isRecording && mediaRecorder) {
+        if (speechRec) { try { speechRec.stop(); } catch (e) {} }
+        mediaRecorder.stop();
+        isRecording = false;
+        clearInterval(recordTimer);
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("当前预览环境暂不支持麦克风录音，可直接用手机录音发给我。");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm")
+          ? "audio/webm"
+          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        const curMime = mediaRecorder.mimeType || "audio/webm";
+        recordingBlobType = curMime;
+        activeRecTarget = target && typeof target === "object" && "idx" in target ? target : null;
+
+        // Start browser SpeechRecognition (ja-JP) in parallel if supported
+        liveTranscript = "";
+        let asrNote = "";
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+          try {
+            speechRec = new SR();
+            speechRec.lang = "ja-JP";
+            speechRec.continuous = true;
+            speechRec.interimResults = true;
+            const targetKeySnapshot = activeRecTarget
+              ? `${activeRecTarget.itemId}:${activeRecTarget.idx}:${activeRecTarget.mode}`
+              : `full:${state.selectedId}`;
+            speechRec.onresult = (ev) => {
+              let txt = "";
+              for (let i = 0; i < ev.results.length; i++) {
+                txt += ev.results[i][0].transcript;
+              }
+              liveTranscript = txt.trim();
+              if (liveTranscript) {
+                if (targetKeySnapshot.startsWith("full:")) {
+                  fullRecMeta.transcript = liveTranscript;
+                  fullRecMeta.asrNote = "";
+                } else if (sentenceRecordings[targetKeySnapshot]) {
+                  sentenceRecordings[targetKeySnapshot].transcript = liveTranscript;
+                  sentenceRecordings[targetKeySnapshot].asrNote = "";
+                }
+                if (!isRecording) renderStudioDetail();
+              }
+            };
+            speechRec.onerror = (ev) => {
+              const code = (ev && ev.error) || "unknown";
+              const reasonMap = {
+                "audio-capture": "录音时麦克风被占用，请点「单独语音听写」或用键盘语音输入。",
+                "not-allowed": "当前环境未开放浏览器语音识别权限，可直接点下方输入框用手机键盘「日语语音输入」。",
+                "service-not-allowed": "当前预览环境不支持系统语音识别服务，可直接用手机键盘语音输入后比对。",
+                "no-speech": "未检测到语音，请点「单独语音听写」重试。",
+                "network": "语音识别网络请求失败，请检查网络或使用键盘语音输入。"
+              };
+              asrNote = reasonMap[code] || `浏览器语音识别返回异常 (${code})，可点「单独语音听写」或使用键盘语音输入。`;
+            };
+            speechRec.start();
+          } catch (e) {
+            speechRec = null;
+            asrNote = "当前环境不支持实时语音转写，可手动输入文字比对。";
+          }
+        } else {
+          asrNote = "当前浏览器不支持 SpeechRecognition 实时转写，建议使用 Chrome/Edge 或手动输入文字比对。";
+        }
+
+        const startItem = state.news.find((n) => n.id === state.selectedId);
+        const visPlayer = document.getElementById("inline-tts-player");
+        const refPlayer = (visPlayer && visPlayer.readyState >= 1) ? visPlayer : ((ttsAudio && ttsAudio.readyState >= 1) ? ttsAudio : null);
+        let computedRefDur = 0;
+        if (startItem && EMBEDDED_AUDIO[startItem.id] && refPlayer) {
+          if (activeRecTarget) {
+            const r = getSentenceRange(startItem, activeRecTarget.idx, refPlayer);
+            computedRefDur = Math.max(0.2, r.end - r.start);
+          } else {
+            computedRefDur = refPlayer.duration || 0;
+          }
+        }
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          if (speechRec) {
+            try { speechRec.stop(); } catch (e) {}
+            speechRec = null;
+          }
+          const elapsedExact = Math.max(0.3, (Date.now() - recordStartTs) / 1000);
+          const capturedTranscript = liveTranscript;
+          const blob = new Blob(audioChunks, { type: curMime });
+          const url = URL.createObjectURL(blob);
+          const finishedTarget = activeRecTarget;
+          activeRecTarget = null;
+
+          if (finishedTarget) {
+            const key = `${finishedTarget.itemId}:${finishedTarget.idx}:${finishedTarget.mode}`;
+            if (sentenceRecordings[key] && sentenceRecordings[key].url) {
+              URL.revokeObjectURL(sentenceRecordings[key].url);
+            }
+            sentenceRecordings[key] = {
+              url,
+              mime: curMime,
+              seconds: Math.round(elapsedExact),
+              duration: elapsedExact,
+              refDuration: computedRefDur,
+              transcript: capturedTranscript,
+              asrNote: capturedTranscript ? "" : asrNote
+            };
+          } else {
+            if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+            recordingUrl = url;
+            fullRecMeta = {
+              duration: elapsedExact,
+              refDuration: computedRefDur,
+              transcript: capturedTranscript,
+              asrNote: capturedTranscript ? "" : asrNote
+            };
+          }
+
+          if (getStatus(state.selectedId) === "todo") {
+            setStatus(state.selectedId, "practicing");
+          } else {
+            renderStudioDetail();
+          }
+          showToast(finishedTarget ? "本句录音完成！已生成时长对比与 A/B 对照。" : "整篇录音完成！已生成时长对比与 A/B 对照。");
+        };
+
+        recordStartTs = Date.now();
+        mediaRecorder.start();
+        isRecording = true;
+        recordSeconds = 0;
+        renderStudioDetail();
+        recordTimer = setInterval(() => {
+          recordSeconds++;
+          const timerEl = document.getElementById("record-timer");
+          if (timerEl && !activeRecTarget) timerEl.textContent = formatTimer(recordSeconds);
+          if (activeRecTarget) {
+            const sel = `.srec-btn[data-srec-idx="${activeRecTarget.idx}"][data-srec-mode="${activeRecTarget.mode}"]`;
+            const b = document.querySelector(sel);
+            if (b) {
+              const label = activeRecTarget.mode === "shadow" ? "停止跟读" : "停止复述";
+              b.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-white rec-dot"></span>${label} (${formatTimer(recordSeconds)})`;
+            }
+          }
+        }, 1000);
+      } catch (err) {
+        activeRecTarget = null;
+        showToast("未获得麦克风权限，可改用手机/电脑录音后发给我纠音。");
+      }
+    }
+
+    // =========================================================================
+    // Add / Import Modal Logic
+    // =========================================================================
+    function openModal() {
+      document.getElementById("modal-import").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("modal-import").classList.add("hidden");
+    }
+
+    function bindGlobalEvents() {
+      document.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById("filter-date").addEventListener("change", (e) => {
+        state.filters.date = e.target.value;
+        renderAll();
+      });
+      document.getElementById("filter-source").addEventListener("change", (e) => {
+        state.filters.source = e.target.value;
+        renderAll();
+      });
+      document.getElementById("filter-status").addEventListener("change", (e) => {
+        state.filters.status = e.target.value;
+        renderAll();
+      });
+      const searchEl = document.getElementById("filter-search");
+      if (searchEl) {
+        searchEl.addEventListener("input", (e) => {
+          state.filters.search = e.target.value;
+          renderAll();
+        });
+      }
+
+      document.getElementById("btn-sync-news").addEventListener("click", () => syncFromNewsJson(false));
+      document.getElementById("btn-open-import").addEventListener("click", openModal);
+      document.getElementById("btn-close-import").addEventListener("click", closeModal);
+      document.getElementById("btn-cancel-import").addEventListener("click", closeModal);
+
+      document.getElementById("btn-save-news").addEventListener("click", () => {
+        const date = document.getElementById("inp-date").value.trim() || "2026-12-22";
+        const source = document.getElementById("inp-source").value.trim() || "NHK NEWS";
+        const title = document.getElementById("inp-title").value.trim();
+        const url = document.getElementById("inp-url").value.trim();
+        const category = document.getElementById("inp-category").value.trim() || "社会・生活";
+        const level = document.getElementById("inp-level").value;
+        const rawText = document.getElementById("inp-text").value.trim();
+        const zh = document.getElementById("inp-zh").value.trim();
+
+        if (!title || !rawText) {
+          showToast("请至少填写标题和新闻文本");
+          return;
+        }
+        const sentences = rawText.split(/\n+/).map((l) => l.trim()).filter(Boolean).map((jp, i) => ({
+          time: String(i + 1).padStart(2, "0"),
+          jp
+        }));
+        const newItem = {
+          id: "custom-" + Date.now(),
+          date,
+          source,
+          program: "",
+          category,
+          level,
+          duration: "",
+          mediaType: url ? "音视频" : "文本",
+          title,
+          url,
+          summary: sentences[0] ? sentences[0].jp : "",
+          sentences,
+          zh,
+          vocab: [],
+          retellPrompt: "试着用自己的话概括这条新闻的主要内容。"
+        };
+        state.news.unshift(newItem);
+        state.selectedId = newItem.id;
+        saveState();
+        closeModal();
+        switchView("studio");
+        showToast("已新增到工作台！");
+      });
+
+      document.getElementById("btn-import-json").addEventListener("click", () => {
+        const raw = document.getElementById("inp-json").value.trim();
+        if (!raw) return;
+        try {
+          const arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) throw new Error("not array");
+          let added = 0;
+          arr.forEach((x, i) => {
+            if (!x.title || !Array.isArray(x.sentences)) return;
+            state.news.unshift({
+              id: x.id || `import-${Date.now()}-${i}`,
+              date: x.date || "2026-12-22",
+              source: x.source || "NHK NEWS",
+              program: x.program || "",
+              category: x.category || "社会・生活",
+              level: x.level || "N2",
+              duration: x.duration || "",
+              mediaType: x.mediaType || "音视频",
+              title: x.title,
+              url: x.url || "",
+              summary: x.summary || "",
+              sentences: x.sentences,
+              zh: x.zh || "",
+              vocab: Array.isArray(x.vocab) ? x.vocab : [],
+              retellPrompt: x.retellPrompt || ""
+            });
+            added++;
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`成功导入 ${added} 条新闻`);
+        } catch (e) {
+          showToast("JSON 格式不正确，请检查后重试");
+        }
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state.news, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "jp-news-speaking-data.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("已导出 JSON 数据文件");
+      });
+    }
+
+
+    async function syncFromNewsJson(silent = false) {
+      try {
+        const res = await fetch("./news.json?v=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        if (!Array.isArray(remote) || !remote.length) throw new Error("empty");
+        const existingMap = new Map(state.news.map((n) => [n.id, n]));
+        let added = 0;
+        remote.forEach((item) => {
+          if (!item || !item.id || !item.title || !Array.isArray(item.sentences)) return;
+          if (!existingMap.has(item.id)) added++;
+          existingMap.set(item.id, item);
+        });
+        state.news = Array.from(existingMap.values()).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+        if (!state.news.some((x) => x.id === state.selectedId) && state.news[0]) {
+          state.selectedId = state.news[0].id;
+        }
+        saveState();
+        renderAll();
+        if (!silent) {
+          showToast(added > 0 ? `已同步 ${added} 条新内容！` : `已是最新（共 ${state.news.length} 条）`);
+        }
+      } catch (e) {
+        if (!silent) {
+          showToast("未找到同目录 news.json，请确保 index.html 与 news.json 放在同一网址目录下。");
+        }
+      }
+    }
+
+    // Boot
+    loadState();
+    bindGlobalEvents();
+    renderAll();
+    syncFromNewsJson(true);
+  </script>
+</body>
+</html>

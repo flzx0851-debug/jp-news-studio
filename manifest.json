@@ -1,0 +1,16 @@
+{
+  "name": "日本ニュース口語スタジオ",
+  "short_name": "日语新闻口语",
+  "description": "按日期、来源、短句双语、高低音调线整理的日语新闻口语跟读与复述工作台",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f6f3",
+  "theme_color": "#c8102e",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23c8102e'/%3E%3Ctext x='64' y='78' font-family='sans-serif' font-weight='700' font-size='52' text-anchor='middle' fill='%23ffffff'%3E%E6%97%A5N%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
