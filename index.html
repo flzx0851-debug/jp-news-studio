@@ -140,7 +140,7 @@
       tab: "studio",
       selectedId: null,
       filters: { day: "1", category: "all", status: "all", q: "" },
-      ui: { showZh: true, showPitch: true, playMode: "once", rate: 1.0, activeSentenceIdx: -1, quizChoice: {}, quizReveal: {} },
+      ui: { showZh: true, showPitch: true, playMode: "once", rate: 1.0, practiceMode: "shadow", retellRevealed: {}, activeSentenceIdx: -1, quizChoice: {}, quizReveal: {} },
       recordings: {},
       activeRecKey: null,
       activeRecMode: null,
@@ -282,6 +282,7 @@
             mode,
             transcript: prev.transcript || ""
           };
+          state.ui.retellRevealed[recKey] = true;
           state.activeRecKey = null; state.activeRecMode = null; renderDetail();
         };
         mr.start();
@@ -429,11 +430,21 @@
             <div class="inline-flex bg-white border border-stone-200 rounded-lg p-0.5 text-[11px]">
               ${[["continuous","连播"],["loop","循环"],["once","单句"]].map(([m,l])=>`<button data-mode="${m}" class="px-2 py-0.5 rounded ${state.ui.playMode===m?"bg-rose-100 text-[#c8102e] font-semibold":"text-stone-600"}">${l}</button>`).join("")}
             </div>
+            <div class="inline-flex bg-white border border-stone-200 rounded-lg p-0.5 text-[11px]">
+              <button data-pmode="shadow" class="px-2.5 py-0.5 rounded font-medium ${state.ui.practiceMode==="shadow"?"bg-stone-900 text-white":"text-stone-600"}">跟读模式</button>
+              <button data-pmode="retell" class="px-2.5 py-0.5 rounded font-medium ${state.ui.practiceMode==="retell"?"bg-[#c8102e] text-white":"text-stone-600"}">脱稿复述</button>
+            </div>
             <div class="ml-auto flex gap-1 text-[11px]">
               <button id="btn-pitch" class="px-2 py-1 rounded border ${state.ui.showPitch?"bg-rose-50 border-rose-200 text-[#c8102e]":"bg-white border-stone-200 text-stone-500"}">音调线</button>
               <button id="btn-zh" class="px-2 py-1 rounded border ${state.ui.showZh?"bg-stone-900 border-stone-900 text-white":"bg-white border-stone-200 text-stone-500"}">中文</button>
             </div>
           </div>
+          ${state.ui.practiceMode === "retell" ? `
+            <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-900">
+              <span><strong>脱稿复述模式已开启</strong>：默认隐藏全部日文，只看中文开口说；<strong>每句录完音后自动揭晓日文</strong>。</span>
+              <button id="btn-retell-reset" class="px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 shrink-0">重新隐藏全部</button>
+            </div>
+          ` : ""}
 
           ${quiz ? `
             <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4 space-y-2.5">
@@ -467,7 +478,10 @@
 
           <div class="divide-y divide-stone-100 border border-stone-200 rounded-xl overflow-hidden">
             ${item.sentences.map((s, idx) => {
-              const rk = `${item.id}:s:${idx}`, isRec = state.activeRecKey === rk, hideJp = isRec && state.activeRecMode === "retell";
+              const rk = `${item.id}:s:${idx}`, isRec = state.activeRecKey === rk;
+              const isBlind = state.ui.practiceMode === "retell";
+              const isRevealed = !!state.ui.retellRevealed[rk];
+              const hideJp = isBlind && !isRevealed;
               const rec = state.recordings[rk];
               const diff = rec && rec.transcript ? diffChars(s.ja, rec.transcript) : null;
               const pace = rec ? getPaceSummary(Math.max(0.5, s.end - s.start), rec.duration) : null;
@@ -480,19 +494,21 @@
                         <span class="px-1.5 py-0.5 rounded font-semibold ${idx%2===0?"bg-stone-800 text-white":"bg-rose-100 text-[#c8102e]"}">${escapeHtml(s.speaker)}</span>
                         <span class="font-mono text-stone-400">${s.start.toFixed(2)}s – ${s.end.toFixed(2)}s</span>
                       </div>
-                      ${hideJp ? `<div class="p-2 rounded bg-amber-50 border border-dashed border-amber-300 text-xs text-amber-800">脱稿复述：请看中文说日语…</div>` : `
+                      ${hideJp ? `
+                        <div class="p-2.5 rounded-xl bg-amber-50/70 border border-dashed border-amber-300 flex items-center justify-between gap-2 text-[11px] text-amber-800">
+                          <span>已隐藏日文，请看下方中文试着说出来（录完自动显示）</span>
+                          <button data-reveal="${rk}" class="px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-900 shrink-0">查看日文</button>
+                        </div>
+                      ` : `
                         ${state.ui.showPitch && s.pitch ? `<div class="flex flex-wrap">${renderPitchLine(s.pitch)}</div>` : ""}
                         <div data-pidx="${idx}" class="cursor-pointer font-jp text-sm sm:text-base font-medium text-stone-900">${escapeHtml(s.ja)}</div>
                       `}
-                      ${state.ui.showZh ? `<div class="text-xs text-stone-500">${escapeHtml(s.zh)}</div>` : ""}
+                      ${(state.ui.showZh || isBlind) ? `<div class="text-xs text-stone-600 ${hideJp ? "font-medium text-stone-800" : "text-stone-500"}">${escapeHtml(s.zh)}</div>` : ""}
                       <div class="pt-1 flex flex-wrap gap-1.5">
-                        <button data-rk="${rk}" data-rm="shadow" class="px-2 py-0.5 rounded-lg text-[11px] inline-flex items-center gap-1 ${isRec && state.activeRecMode==="shadow"?"bg-[#c8102e] text-white":"bg-stone-100 text-stone-700"}">
-                          <span class="${isRec && state.activeRecMode==="shadow"?"w-1.5 h-1.5 rounded-full bg-white rec-dot":"hidden"}"></span>${isRec && state.activeRecMode==="shadow"?`停止 <span data-timer="${rk}">${formatTimer(state.recTimerSec)}</span>`:"跟读录音"}
+                        <button data-rk="${rk}" data-rm="${isBlind ? "retell" : "shadow"}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 ${isRec?"bg-[#c8102e] text-white":"bg-stone-100 text-stone-700 hover:bg-stone-200"}">
+                          <span class="${isRec?"w-1.5 h-1.5 rounded-full bg-white rec-dot":"hidden"}"></span>${isRec?`停止录音 <span data-timer="${rk}">${formatTimer(state.recTimerSec)}</span>`:(isBlind?"开始复述录音":"跟读录音")}
                         </button>
-                        <button data-rk="${rk}" data-rm="retell" class="px-2 py-0.5 rounded-lg text-[11px] inline-flex items-center gap-1 ${isRec && state.activeRecMode==="retell"?"bg-[#c8102e] text-white":"bg-white border border-stone-300 text-stone-700"}">
-                          ${isRec && state.activeRecMode==="retell"?`停止 <span data-timer="${rk}">${formatTimer(state.recTimerSec)}</span>`:"脱稿复述"}
-                        </button>
-                        <button data-copy="${idx}" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-stone-800 text-[11px]">复制本句纠音</button>
+                        <button data-copy="${idx}" class="px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-stone-800 text-[11px]">复制本句纠音</button>
                       </div>
                       ${rec ? `
                         <div class="mt-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2 text-[11px]">
@@ -540,6 +556,22 @@
       document.getElementById("btn-zh").onclick = () => { state.ui.showZh = !state.ui.showZh; renderDetail(); };
       el.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { state.ui.rate = Number(b.dataset.rate); mainAudio.playbackRate = state.ui.rate; renderDetail(); });
       el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.ui.playMode = b.dataset.mode; renderDetail(); });
+      el.querySelectorAll("[data-pmode]").forEach(b => b.onclick = () => {
+        state.ui.practiceMode = b.dataset.pmode;
+        if (state.ui.practiceMode === "retell") {
+          state.ui.showZh = true;
+        }
+        renderDetail();
+      });
+      const rReset = document.getElementById("btn-retell-reset");
+      if (rReset) rReset.onclick = () => {
+        item.sentences.forEach((_, i) => { delete state.ui.retellRevealed[`${item.id}:s:${i}`]; });
+        renderDetail();
+      };
+      el.querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => {
+        state.ui.retellRevealed[b.dataset.reveal] = true;
+        renderDetail();
+      });
       el.querySelectorAll("[data-pidx]").forEach(b => b.onclick = () => playSentence(item, Number(b.dataset.pidx)));
       el.querySelectorAll("[data-rk]").forEach(b => b.onclick = () => toggleRec(b.dataset.rk, b.dataset.rm));
       el.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copyCorrectionPrompt(item, Number(b.dataset.copy)));
