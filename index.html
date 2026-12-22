@@ -27,18 +27,18 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-[#c8102e] text-white flex items-center justify-center shrink-0 font-bold text-sm">N2</div>
-        <div class="min-w-0">
-          <div class="font-bold text-sm sm:text-base text-stone-900 truncate">日本語口語＆N2聴解スタジオ</div>
-          <div class="text-[11px] text-stone-500 hidden sm:block">60天 × 每日5篇（共300篇）｜轻壳按需加载音频</div>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#c8102e] text-white flex items-center justify-center font-bold text-xs sm:text-sm">N2</div>
+        <div class="hidden sm:block min-w-0">
+          <div class="font-bold text-sm text-stone-900 truncate">日本語口語＆N2聴解スタジオ</div>
+          <div class="text-[11px] text-stone-500">60天 × 每日5篇｜轻壳按需加载音频</div>
         </div>
       </div>
       <nav class="flex items-center gap-1 bg-stone-100 p-1 rounded-xl shrink-0">
-        <button data-tab="studio" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium">跟读工作台</button>
-        <button data-tab="list" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium">60天计划</button>
-        <button data-tab="resources" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium">播客与N2资源</button>
+        <button data-tab="studio" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium">跟读工作台</button>
+        <button data-tab="list" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium">60天计划</button>
+        <button data-tab="resources" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium">播客与N2资源</button>
       </nav>
       <div class="hidden md:flex items-center gap-2 text-xs text-stone-500 shrink-0">
         <span id="header-progress" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">加载中…</span>
@@ -46,7 +46,7 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5">
     <section id="filter-bar" class="mb-4 flex flex-wrap items-center gap-2">
       <select id="filter-day" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-900"></select>
       <select id="filter-category" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-medium text-stone-700">
@@ -61,7 +61,7 @@
         <option value="doing">练习中</option>
         <option value="done">已完成</option>
       </select>
-      <input id="search-input" type="text" placeholder="搜索标题或日文…" class="flex-1 min-w-[150px] max-w-xs px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs" />
+      <input id="search-input" type="text" placeholder="搜索标题或日文…" class="flex-1 min-w-[140px] max-w-xs px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs" />
       <span id="list-count-label" class="text-[11px] text-stone-400 ml-auto"></span>
     </section>
 
@@ -98,7 +98,28 @@
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
-    const RESOURCES = [{"group": "口碑最高的日语口语与中高级播客", "items": [{"name": "日本語の会話のpodcast −ことのは−", "tag": "N4–N2 热门", "desc": "自然语速日常对话与文化话题，适合通勤磨耳朵和影子跟读。", "url": "https://podcasts.apple.com/jp/podcast/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E4%BC%9A%E8%A9%B1%E3%81%AEpodcast-%E3%81%93%E3%81%A8%E3%81%AE%E3%81%AF/id1656628405"}, {"name": "あかね的日本語教室 Podcast", "tag": "实景对话", "desc": "咖啡店、打工面试、职场电话等真实日本生活与职场对话。", "url": "https://podcasters.spotify.com/pod/show/akanesensei"}, {"name": "日本語ポッドキャスト N2～N1聴解【中級・上級】", "tag": "N2–N1 进阶", "desc": "中高级听力理解与长句复述进阶材料。", "url": "https://music.youtube.com/podcast/XKsRX2rHyaI"}, {"name": "Sayuri Saying / Bite Size Japanese 精选合集", "tag": "全网高分", "desc": "Japan Radio 整理的口碑日语学习播客列表。", "url": "https://www.japanradio.com.au/japanese-podcasts/theme-language.html"}]}, {"group": "JLPT N2 官方样题与高口碑听力真题库", "items": [{"name": "JLPT N2 官方听力样题（题目 PDF）", "tag": "官方 jlpt.jp", "desc": "官方 N2 聴解样题卷面。", "url": "https://www.jlpt.jp/samples/sample2018/pdf/N2L.pdf"}, {"name": "JLPT N2 官方听力样题（原文 PDF）", "tag": "官方 jlpt.jp", "desc": "官方听力脚本，配合音频精听。", "url": "https://www.jlpt.jp/samples/sample2018/pdf/N2script.pdf"}, {"name": "JLPT N2 官方听力样题（答案 PDF）", "tag": "官方 jlpt.jp", "desc": "官方核对答案。", "url": "https://www.jlpt.jp/samples/sample2018/pdf/N2answer.pdf"}, {"name": "『JLPT聴解N2 ポイント＆プラクティス』公式音声", "tag": "スリーエー", "desc": "知名教材出版社提供的 N2 听力配套原声。", "url": "https://www.3anet.co.jp/np/resrcs/388220/"}, {"name": "JLPT N2 Listening Practice Tests", "tag": "在线刷题", "desc": "在线模拟听力与脚本对照。", "url": "https://www.jlptpracticetest.com/n2/listening"}]}];
+    const RESOURCES = [
+      {
+        group: "口碑最高的日语口语与中高级播客（真人原声）",
+        items: [
+          { name: "日本語の会話のpodcast −ことのは−", tag: "N4–N2 热门", desc: "自然语速日常对话与文化话题，适合通勤磨耳朵和影子跟读。", url: "https://podcasts.apple.com/jp/podcast/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%81%AE%E4%BC%9A%E8%A9%B1%E3%81%AEpodcast-%E3%81%93%E3%81%A8%E3%81%AE%E3%81%AF/id1656628405" },
+          { name: "あかね的日本語教室 Podcast", tag: "实景对话", desc: "咖啡店、打工面试、职场电话等真实日本生活与职场对话。", url: "https://podcasters.spotify.com/pod/show/akanesensei" },
+          { name: "日本語ポッドキャスト N2～N1聴解【中級・上級】", tag: "N2–N1 进阶", desc: "中高级听力理解与长句复述进阶材料。", url: "https://music.youtube.com/podcast/XKsRX2rHyaI" },
+          { name: "Sayuri Saying / Bite Size Japanese 精选合集", tag: "全网高分", desc: "Japan Radio 整理的口碑日语学习播客列表。", url: "https://www.japanradio.com.au/japanese-podcasts/theme-language.html" }
+        ]
+      },
+      {
+        group: "JLPT N2 官方样题与高口碑听力真题库",
+        items: [
+          { name: "JLPT N2 官方听力样题（题目 PDF）", tag: "官方 jlpt.jp", desc: "官方 N2 聴解样题卷面。", url: "https://www.jlpt.jp/samples/sample2018/pdf/N2L.pdf" },
+          { name: "JLPT N2 官方听力样题（原文 PDF）", tag: "官方 jlpt.jp", desc: "官方听力脚本，配合音频精听。", url: "https://www.jlpt.jp/samples/sample2018/pdf/N2script.pdf" },
+          { name: "JLPT N2 官方听力样题（答案 PDF）", tag: "官方 jlpt.jp", desc: "官方核对答案。", url: "https://www.jlpt.jp/samples/sample2018/pdf/N2answer.pdf" },
+          { name: "『JLPT聴解N2 ポイント＆プラクティス』公式音声", tag: "スリーエー", desc: "知名教材出版社提供的 N2 听力配套原声。", url: "https://www.3anet.co.jp/np/resrcs/388220/" },
+          { name: "JLPT N2 Listening Practice Tests", tag: "在线刷题", desc: "在线模拟听力与脚本对照。", url: "https://www.jlptpracticetest.com/n2/listening" }
+        ]
+      }
+    ];
+
     const STORAGE_KEY = "jp_speaking_60d_v1";
     const STATUS_META = {
       todo: { label: "未练习", cls: "bg-stone-100 text-stone-600 border-stone-200" },
@@ -126,19 +147,20 @@
       recTimerSec: 0,
       recTimerInterval: null,
       mediaRecorder: null,
-      mediaChunks: []
+      mediaChunks: [],
+      asrActiveKey: null
     };
 
     const mainAudio = document.getElementById("main-audio");
     const abUserAudio = document.getElementById("ab-user-audio");
-    let abTimer = null, toastTimer = null;
+    let abTimer = null, toastTimer = null, recognitionObj = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.remove("opacity-0"); el.classList.add("opacity-100");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.classList.remove("opacity-100"); el.classList.add("opacity-0"); }, 2600);
+      toastTimer = setTimeout(() => { el.classList.remove("opacity-100"); el.classList.add("opacity-0"); }, 2800);
     }
     function escapeHtml(s) {
       return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -185,7 +207,7 @@
       mainAudio.playbackRate = state.ui.rate;
     }
     function playFull(item) {
-      if (!item.audioReady) { showToast("该篇音频尚未由 GitHub Actions 生成，运行工作流后即可播放"); return; }
+      if (!item.audioReady) { showToast("该篇音频尚未由 GitHub Actions 生成"); return; }
       stopAudio(); ensureAudio(item);
       mainAudio.currentTime = 0;
       const onTime = () => {
@@ -195,10 +217,10 @@
       };
       mainAudio._onTime = onTime;
       mainAudio.addEventListener("timeupdate", onTime);
-      mainAudio.play().catch(() => showToast("音频加载失败，请确认 ./audio/" + item.id + ".mp3 已上传"));
+      mainAudio.play().catch(() => showToast("音频加载失败，请确认 ./audio/" + item.id + ".mp3 已生成"));
     }
     function playSentence(item, idx, forceMode = null) {
-      if (!item.audioReady) { showToast("该篇音频尚未生成，请在 GitHub Actions 运行 Build 60-Day Speaking Audio"); return; }
+      if (!item.audioReady) { showToast("该篇音频尚未生成"); return; }
       stopAudio(); ensureAudio(item);
       const s = item.sentences[idx]; if (!s) return;
       state.ui.activeSentenceIdx = idx; highlightActive();
@@ -214,7 +236,7 @@
       };
       mainAudio._onTime = onTime;
       mainAudio.addEventListener("timeupdate", onTime);
-      mainAudio.play().catch(() => showToast("音频加载失败，请确认 ./audio/" + item.id + ".mp3 已上传"));
+      mainAudio.play().catch(() => showToast("音频加载失败，请确认 ./audio/" + item.id + ".mp3 已生成"));
     }
     function highlightActive() {
       document.querySelectorAll(".sentence-row").forEach(el => {
@@ -254,7 +276,14 @@
         mr.onstop = () => {
           stream.getTracks().forEach(t => t.stop()); clearInterval(state.recTimerInterval);
           const blob = new Blob(state.mediaChunks, { type: mr.mimeType || "audio/webm" });
-          state.recordings[recKey] = { url: URL.createObjectURL(blob), duration: Math.max(0.4, (Date.now()-t0)/1000), mode, transcript: "" };
+          const prev = state.recordings[recKey] || {};
+          state.recordings[recKey] = {
+            url: URL.createObjectURL(blob),
+            duration: Math.max(0.4, (Date.now()-t0)/1000),
+            mode,
+            transcript: prev.transcript || "",
+            asrNote: ""
+          };
           state.activeRecKey = null; state.activeRecMode = null; renderDetail();
         };
         mr.start();
@@ -267,8 +296,50 @@
       } catch (_) { showToast("无法开启麦克风，请检查浏览器权限"); }
     }
 
+    function toggleAsr(recKey) {
+      if (state.asrActiveKey === recKey && recognitionObj) { recognitionObj.stop(); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        state.recordings[recKey].asrNote = "当前浏览器不支持网页语音识别，请直接点下方输入框使用手机键盘日文语音输入后点「比对」。";
+        renderDetail();
+        return;
+      }
+      try {
+        if (recognitionObj) recognitionObj.stop();
+        const r = new SR();
+        recognitionObj = r;
+        r.lang = "ja-JP"; r.interimResults = false; r.maxAlternatives = 1;
+        state.asrActiveKey = recKey;
+        r.onresult = (e) => {
+          const txt = e.results?.[0]?.[0]?.transcript || "";
+          if (txt) { state.recordings[recKey].transcript = txt; state.recordings[recKey].asrNote = ""; }
+        };
+        r.onerror = (e) => {
+          state.recordings[recKey].asrNote = e.error === "network"
+            ? "语音识别网络受限（部分VPN会拦截），请直接用手机输入法日文语音输入粘贴后点「比对」。"
+            : `语音识别提示：${e.error}`;
+        };
+        r.onend = () => { state.asrActiveKey = null; renderDetail(); };
+        r.start();
+        renderDetail();
+      } catch (_) {
+        state.asrActiveKey = null;
+        renderDetail();
+      }
+    }
+
+    function copyCorrectionPrompt(item, idx) {
+      const s = item.sentences[idx];
+      const text = `请帮我纠正这句日语口语的发音、语调和停顿：\n原文：${s.ja}\n中文：${s.zh}\n（我稍后会把录音发给你，请指出高低音调、长音/促音/拨音以及更自然的表达。）`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已复制纠音提示词，回对话粘贴并附上录音即可")).catch(() => showToast("复制失败，请手动复制原文"));
+      } else {
+        showToast("请手动选中原文复制");
+      }
+    }
+
     function diffChars(refRaw, hypRaw) {
-      const norm = s => String(s||"").replace(/[「」『』、。！？・（）(),.!?\s]/g, "").trim();
+      const norm = s => String(s||"").replace(/[「」『』、。！？・（）(),.!?\s　“”"'’：:；;〜~…―]/g, "").trim();
       const a = [...norm(refRaw)], b = [...norm(hypRaw)];
       if (!a.length || !b.length) return null;
       const m = a.length, n = b.length;
@@ -277,10 +348,22 @@
       let i=0, j=0, rh=[], hh=[];
       while (i<m && j<n) {
         if (a[i]===b[j]) { rh.push(`<span class="text-emerald-700">${escapeHtml(a[i])}</span>`); hh.push(`<span class="text-emerald-700">${escapeHtml(b[j])}</span>`); i++; j++; }
-        else if (dp[i+1][j] >= dp[i][j+1]) { rh.push(`<span class="bg-rose-100 text-rose-700 line-through">${escapeHtml(a[i])}</span>`); i++; }
-        else { hh.push(`<span class="bg-amber-100 text-amber-800">${escapeHtml(b[j])}</span>`); j++; }
+        else if (dp[i+1][j] >= dp[i][j+1]) { rh.push(`<span class="bg-rose-100 text-rose-700 rounded px-0.5 line-through">${escapeHtml(a[i])}</span>`); i++; }
+        else { hh.push(`<span class="bg-amber-100 text-amber-800 rounded px-0.5">${escapeHtml(b[j])}</span>`); j++; }
       }
+      while (i<m) { rh.push(`<span class="bg-rose-100 text-rose-700 rounded px-0.5 line-through">${escapeHtml(a[i])}</span>`); i++; }
+      while (j<n) { hh.push(`<span class="bg-amber-100 text-amber-800 rounded px-0.5">${escapeHtml(b[j])}</span>`); j++; }
       return { score: Math.round((dp[0][0]/Math.max(m,n))*100), refHtml: rh.join(""), hypHtml: hh.join("") };
+    }
+
+    function getPaceSummary(refDur, userDur) {
+      if (!refDur || !userDur || refDur <= 0) return null;
+      const diffPct = Math.round(((userDur - refDur) / refDur) * 100);
+      let label = "节奏接近 ✓", cls = "bg-emerald-50 text-emerald-700 border-emerald-200";
+      if (diffPct > 20) { label = `偏慢 +${diffPct}%`; cls = "bg-amber-50 text-amber-800 border-amber-200"; }
+      else if (diffPct < -20) { label = `偏快 ${diffPct}%`; cls = "bg-sky-50 text-sky-800 border-sky-200"; }
+      const maxD = Math.max(refDur, userDur, 0.1);
+      return { label, cls, refPct: Math.round((refDur/maxD)*100), userPct: Math.round((userDur/maxD)*100), refText: refDur.toFixed(1)+"s", userText: userDur.toFixed(1)+"s" };
     }
 
     function renderHeader() {
@@ -344,22 +427,29 @@
       const reveal = !!state.ui.quizReveal[item.id];
 
       el.innerHTML = `
-        <article class="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
+        <article class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="space-y-1 flex-1 min-w-0">
               <div class="flex flex-wrap gap-1.5 items-center">
                 <span class="px-2 py-0.5 rounded bg-stone-900 text-white text-[10px] font-bold">Day ${item.day}</span>
                 <span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${CAT_BADGE[item.category]||""}">${escapeHtml(item.category)}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded ${item.audioReady?"bg-emerald-50 text-emerald-700":"bg-amber-50 text-amber-700"}">${item.audioReady?"已加载原声 MP3（精确对齐）":"待 GitHub Actions 生成音频"}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded ${item.audioReady?"bg-emerald-50 text-emerald-700":"bg-amber-50 text-amber-700"}">${item.audioReady?"已生成音频（精确对齐）":"待 GitHub Actions 生成"}</span>
               </div>
-              <h1 class="text-lg font-bold text-stone-900 font-jp">${escapeHtml(item.title)}</h1>
+              <h1 class="text-lg font-bold text-stone-900 font-jp leading-snug">${escapeHtml(item.title)}</h1>
               <p class="text-xs text-stone-500">${escapeHtml(item.subtitle)}</p>
             </div>
-            <select id="detail-status" class="px-2.5 py-1.5 rounded-xl border text-xs font-medium ${STATUS_META[st].cls}">
-              <option value="todo" ${st==="todo"?"selected":""}>未练习</option>
-              <option value="doing" ${st==="doing"?"selected":""}>练习中</option>
-              <option value="done" ${st==="done"?"selected":""}>已完成</option>
-            </select>
+            <div class="flex items-center gap-2 shrink-0">
+              ${item.sourceUrl ? `
+                <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#c8102e] text-xs font-medium inline-flex items-center gap-1">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>原声参考
+                </a>
+              ` : ""}
+              <select id="detail-status" class="px-2.5 py-1.5 rounded-xl border text-xs font-medium ${STATUS_META[st].cls}">
+                <option value="todo" ${st==="todo"?"selected":""}>未练习</option>
+                <option value="doing" ${st==="doing"?"selected":""}>练习中</option>
+                <option value="done" ${st==="done"?"selected":""}>已完成</option>
+              </select>
+            </div>
           </div>
 
           <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center gap-2">
@@ -394,7 +484,18 @@
                   return `<button data-qopt="${i}" class="text-left px-3 py-1.5 rounded-lg border text-xs font-jp ${c}">${escapeHtml(o)}</button>`;
                 }).join("")}
               </div>
-              ${reveal ? `<div class="p-2.5 rounded-lg bg-white border border-rose-200 text-xs text-stone-700"><strong>正解：</strong>${escapeHtml(quiz.options[quiz.answerIndex])}<br/>${escapeHtml(quiz.explanation)}</div>` : ""}
+              ${reveal ? `
+                <div class="p-2.5 rounded-lg bg-white border border-rose-200 text-xs text-stone-700 leading-relaxed">
+                  <strong>正解：</strong>${escapeHtml(quiz.options[quiz.answerIndex])}<br/>${escapeHtml(quiz.explanation)}
+                  ${item.pdfQuestion ? `
+                    <div class="mt-2 pt-2 border-t border-stone-100 flex flex-wrap gap-3 text-[11px]">
+                      <a href="${escapeHtml(item.pdfQuestion)}" target="_blank" rel="noopener noreferrer" class="text-[#c8102e] underline">官方题目 PDF</a>
+                      <a href="${escapeHtml(item.pdfScript)}" target="_blank" rel="noopener noreferrer" class="text-[#c8102e] underline">官方原文 PDF</a>
+                      <a href="${escapeHtml(item.pdfAnswer)}" target="_blank" rel="noopener noreferrer" class="text-[#c8102e] underline">官方答案 PDF</a>
+                    </div>
+                  ` : ""}
+                </div>
+              ` : ""}
             </div>
           ` : ""}
 
@@ -403,6 +504,8 @@
               const rk = `${item.id}:s:${idx}`, isRec = state.activeRecKey === rk, hideJp = isRec && state.activeRecMode === "retell";
               const rec = state.recordings[rk];
               const diff = rec && rec.transcript ? diffChars(s.ja, rec.transcript) : null;
+              const pace = rec ? getPaceSummary(Math.max(0.5, s.end - s.start), rec.duration) : null;
+              const isAsr = state.asrActiveKey === rk;
               return `
                 <div data-idx="${idx}" class="sentence-row p-3.5 hover:bg-stone-50/70 ${state.ui.activeSentenceIdx===idx?"sentence-active":""}">
                   <div class="flex items-start gap-2.5">
@@ -424,19 +527,40 @@
                         <button data-rk="${rk}" data-rm="retell" class="px-2 py-0.5 rounded-lg text-[11px] inline-flex items-center gap-1 ${isRec && state.activeRecMode==="retell"?"bg-[#c8102e] text-white":"bg-white border border-stone-300 text-stone-700"}">
                           ${isRec && state.activeRecMode==="retell"?`停止 <span data-timer="${rk}">${formatTimer(state.recTimerSec)}</span>`:"脱稿复述"}
                         </button>
+                        <button data-copy="${idx}" class="px-2 py-0.5 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-stone-800 text-[11px]">复制本句纠音</button>
                       </div>
                       ${rec ? `
                         <div class="mt-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2 text-[11px]">
                           <div class="flex flex-wrap items-center gap-2">
                             <audio controls src="${rec.url}" class="h-7 flex-1 min-w-[160px]"></audio>
                             <button data-ab="${rk}" class="px-2 py-1 rounded bg-stone-900 text-white">A/B 对照</button>
-                            <span class="font-mono text-stone-500">你 ${rec.duration.toFixed(1)}s / 原 ${(s.end-s.start).toFixed(1)}s</span>
+                            <a download="rec-${rk.replace(/[^a-zA-Z0-9_-]/g,'_')}.webm" href="${rec.url}" class="px-2 py-1 rounded bg-white border border-stone-300 text-stone-700">下载</a>
                           </div>
-                          <div class="flex gap-1.5">
-                            <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="手机日文语音输入粘贴后点比对" class="flex-1 px-2 py-1 rounded border bg-white font-jp" />
-                            <button data-cmp="${rk}" class="px-2.5 py-1 rounded bg-[#c8102e] text-white">比对</button>
+                          ${pace ? `
+                            <div class="space-y-1">
+                              <div class="flex justify-between"><span class="text-stone-500">语速时长对比</span><span class="px-1.5 py-0.5 rounded-full border text-[10px] font-semibold ${pace.cls}">${pace.label}</span></div>
+                              <div class="flex items-center gap-2"><span class="w-8 text-stone-400">原声</span><div class="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden"><div class="h-full bg-stone-500" style="width:${pace.refPct}%"></div></div><span class="w-10 text-right font-mono">${pace.refText}</span></div>
+                              <div class="flex items-center gap-2"><span class="w-8 text-stone-400">你的</span><div class="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden"><div class="h-full bg-[#c8102e]" style="width:${pace.userPct}%"></div></div><span class="w-10 text-right font-mono">${pace.userText}</span></div>
+                            </div>
+                          ` : ""}
+                          <div class="pt-1 border-t border-stone-200/80 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                              <span class="font-medium text-stone-600">逐字听写纠错（本地比对）</span>
+                              <button data-asr="${rk}" class="px-2 py-0.5 rounded bg-white border border-stone-300 text-stone-700">${isAsr?"正在听写…点此停止":"单独语音听写"}</button>
+                            </div>
+                            ${rec.asrNote ? `<div class="text-[10px] text-amber-700">${escapeHtml(rec.asrNote)}</div>` : ""}
+                            <div class="flex gap-1.5">
+                              <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="手机日文语音输入粘贴后点「比对」" class="flex-1 px-2 py-1 rounded border bg-white font-jp" />
+                              <button data-cmp="${rk}" class="px-2.5 py-1 rounded bg-[#c8102e] text-white">比对</button>
+                            </div>
+                            ${diff ? `
+                              <div class="p-2 rounded bg-white border font-jp space-y-1">
+                                <div class="flex justify-between text-[10px] text-stone-500"><span>绿=命中 / 红=漏读 / 橙=多读或误识</span><strong class="text-xs text-stone-900">匹配度 ${diff.score}%</strong></div>
+                                <div><span class="text-[10px] text-stone-400 mr-1">原</span>${diff.refHtml}</div>
+                                <div><span class="text-[10px] text-stone-400 mr-1">读</span>${diff.hypHtml}</div>
+                              </div>
+                            ` : ""}
                           </div>
-                          ${diff ? `<div class="p-2 rounded bg-white border font-jp">匹配度 <strong>${diff.score}%</strong>｜原：${diff.refHtml}｜读：${diff.hypHtml}</div>` : ""}
                         </div>
                       ` : ""}
                     </div>
@@ -457,7 +581,9 @@
       el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.ui.playMode = b.dataset.mode; renderDetail(); });
       el.querySelectorAll("[data-pidx]").forEach(b => b.onclick = () => playSentence(item, Number(b.dataset.pidx)));
       el.querySelectorAll("[data-rk]").forEach(b => b.onclick = () => toggleRec(b.dataset.rk, b.dataset.rm));
+      el.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copyCorrectionPrompt(item, Number(b.dataset.copy)));
       el.querySelectorAll("[data-ab]").forEach(b => b.onclick = () => playAB(b.dataset.ab, item, Number(b.dataset.ab.split(":s:")[1])));
+      el.querySelectorAll("[data-asr]").forEach(b => b.onclick = () => toggleAsr(b.dataset.asr));
       el.querySelectorAll("[data-cmp]").forEach(b => b.onclick = () => {
         const k = b.dataset.cmp;
         const inp = el.querySelector(`[data-inp="${k}"]`);
@@ -506,7 +632,7 @@
     function renderAll() {
       document.querySelectorAll(".tab-btn").forEach(b => {
         const act = b.dataset.tab === state.tab;
-        b.className = `tab-btn px-3 py-1.5 rounded-lg text-xs font-medium ${act?"bg-white text-stone-900 shadow-sm":"text-stone-500"}`;
+        b.className = `tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium ${act?"bg-white text-stone-900 shadow-sm":"text-stone-500"}`;
       });
       document.getElementById("filter-bar").classList.toggle("hidden", state.tab === "resources");
       document.getElementById("view-studio").classList.toggle("hidden", state.tab !== "studio");
