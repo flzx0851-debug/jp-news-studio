@@ -1,0 +1,43 @@
+name: Build 60-Day Speaking Audio
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_per_run:
+        description: "Lessons to synthesize per run"
+        default: "35"
+        required: false
+  schedule:
+    - cron: "15 */2 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg and edge-tts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q edge-tts
+      - name: Synthesize next batch (exact sentence sync)
+        run: |
+          python3 scripts/build_speaking_audio.py --max-per-run "${{ github.event.inputs.max_per_run || '35' }}"
+      - name: Commit updated lessons.json and audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add lessons.json audio/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: generate exact-synced Japanese speaking audio batch"
+            git push
+          else
+            echo "All 300 lessons already have audio."
+          fi
+
