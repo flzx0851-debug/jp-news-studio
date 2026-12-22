@@ -147,13 +147,12 @@
       recTimerSec: 0,
       recTimerInterval: null,
       mediaRecorder: null,
-      mediaChunks: [],
-      asrActiveKey: null
+      mediaChunks: []
     };
 
     const mainAudio = document.getElementById("main-audio");
     const abUserAudio = document.getElementById("ab-user-audio");
-    let abTimer = null, toastTimer = null, recognitionObj = null;
+    let abTimer = null, toastTimer = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -281,8 +280,7 @@
             url: URL.createObjectURL(blob),
             duration: Math.max(0.4, (Date.now()-t0)/1000),
             mode,
-            transcript: prev.transcript || "",
-            asrNote: ""
+            transcript: prev.transcript || ""
           };
           state.activeRecKey = null; state.activeRecMode = null; renderDetail();
         };
@@ -294,38 +292,6 @@
         }, 1000);
         renderDetail();
       } catch (_) { showToast("无法开启麦克风，请检查浏览器权限"); }
-    }
-
-    function toggleAsr(recKey) {
-      if (state.asrActiveKey === recKey && recognitionObj) { recognitionObj.stop(); return; }
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        state.recordings[recKey].asrNote = "当前浏览器不支持网页语音识别，请直接点下方输入框使用手机键盘日文语音输入后点「比对」。";
-        renderDetail();
-        return;
-      }
-      try {
-        if (recognitionObj) recognitionObj.stop();
-        const r = new SR();
-        recognitionObj = r;
-        r.lang = "ja-JP"; r.interimResults = false; r.maxAlternatives = 1;
-        state.asrActiveKey = recKey;
-        r.onresult = (e) => {
-          const txt = e.results?.[0]?.[0]?.transcript || "";
-          if (txt) { state.recordings[recKey].transcript = txt; state.recordings[recKey].asrNote = ""; }
-        };
-        r.onerror = (e) => {
-          state.recordings[recKey].asrNote = e.error === "network"
-            ? "语音识别网络受限（部分VPN会拦截），请直接用手机输入法日文语音输入粘贴后点「比对」。"
-            : `语音识别提示：${e.error}`;
-        };
-        r.onend = () => { state.asrActiveKey = null; renderDetail(); };
-        r.start();
-        renderDetail();
-      } catch (_) {
-        state.asrActiveKey = null;
-        renderDetail();
-      }
     }
 
     function copyCorrectionPrompt(item, idx) {
@@ -505,7 +471,6 @@
               const rec = state.recordings[rk];
               const diff = rec && rec.transcript ? diffChars(s.ja, rec.transcript) : null;
               const pace = rec ? getPaceSummary(Math.max(0.5, s.end - s.start), rec.duration) : null;
-              const isAsr = state.asrActiveKey === rk;
               return `
                 <div data-idx="${idx}" class="sentence-row p-3.5 hover:bg-stone-50/70 ${state.ui.activeSentenceIdx===idx?"sentence-active":""}">
                   <div class="flex items-start gap-2.5">
@@ -544,11 +509,7 @@
                             </div>
                           ` : ""}
                           <div class="pt-1 border-t border-stone-200/80 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                              <span class="font-medium text-stone-600">逐字听写纠错（本地比对）</span>
-                              <button data-asr="${rk}" class="px-2 py-0.5 rounded bg-white border border-stone-300 text-stone-700">${isAsr?"正在听写…点此停止":"单独语音听写"}</button>
-                            </div>
-                            ${rec.asrNote ? `<div class="text-[10px] text-amber-700">${escapeHtml(rec.asrNote)}</div>` : ""}
+                            <div class="text-[11px] font-medium text-stone-600">逐字比对（点输入框 → 切日语语音输入后点「比对」）</div>
                             <div class="flex gap-1.5">
                               <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="手机日文语音输入粘贴后点「比对」" class="flex-1 px-2 py-1 rounded border bg-white font-jp" />
                               <button data-cmp="${rk}" class="px-2.5 py-1 rounded bg-[#c8102e] text-white">比对</button>
@@ -583,7 +544,6 @@
       el.querySelectorAll("[data-rk]").forEach(b => b.onclick = () => toggleRec(b.dataset.rk, b.dataset.rm));
       el.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copyCorrectionPrompt(item, Number(b.dataset.copy)));
       el.querySelectorAll("[data-ab]").forEach(b => b.onclick = () => playAB(b.dataset.ab, item, Number(b.dataset.ab.split(":s:")[1])));
-      el.querySelectorAll("[data-asr]").forEach(b => b.onclick = () => toggleAsr(b.dataset.asr));
       el.querySelectorAll("[data-cmp]").forEach(b => b.onclick = () => {
         const k = b.dataset.cmp;
         const inp = el.querySelector(`[data-inp="${k}"]`);
