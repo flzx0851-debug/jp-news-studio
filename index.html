@@ -311,25 +311,90 @@
       return { trimmedStartSec, trimmedEndSec, activeDurSec, env, pitch };
     }
 
-    function pearsonScore(a, b, isPitch = false) {
-      let xs = [], ys = [];
-      for (let i = 0; i < a.length; i++) {
-        if (isPitch && (a[i] === null || b[i] === null)) continue;
-        xs.push(a[i]); ys.push(b[i]);
+    // Interpolate unvoiced gaps smoothly for pitch-contour DTW shape matching
+    function fillGaps(arr) {
+      const out = arr.slice();
+      let last = -1;
+      for (let i = 0; i < out.length; i++) {
+        if (out[i] !== null && !Number.isNaN(out[i])) {
+          if (last === -1) {
+            for (let k = 0; k < i; k++) out[k] = out[i];
+          } else if (i - last > 1) {
+            for (let k = last + 1; k < i; k++) {
+              const t = (k - last) / (i - last);
+              out[k] = out[last] * (1 - t) + out[i] * t;
+            }
+          }
+          last = i;
+        }
       }
-      if (xs.length < 6) return null;
-      const mx = xs.reduce((p, c) => p + c, 0) / xs.length;
-      const my = ys.reduce((p, c) => p + c, 0) / ys.length;
-      let num = 0, dx = 0, dy = 0;
-      for (let i = 0; i < xs.length; i++) {
-        const vx = xs[i] - mx, vy = ys[i] - my;
-        num += vx * vy; dx += vx * vx; dy += vy * vy;
+      if (last === -1) return null;
+      for (let k = last + 1; k < out.length; k++) out[k] = out[last];
+      return out;
+    }
+
+    // Z-normalize array so shape matters more than absolute amplitude/offset
+    function zNorm(arr) {
+      const n = arr.length;
+      const mean = arr.reduce((a, b) => a + b, 0) / n;
+      const std = Math.sqrt(arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / n) || 1e-6;
+      return arr.map(v => (v - mean) / std);
+    }
+
+    // Dynamic Time Warping (DTW) with gentle Sakoe-Chiba band
+    // Returns { score (0..100 shape similarity), warpedUser (aligned to ref length) }
+    function dtwAlign(refRaw, userRaw, isPitch = false) {
+      const refClean = isPitch ? fillGaps(refRaw) : refRaw.slice();
+      const usrClean = isPitch ? fillGaps(userRaw) : userRaw.slice();
+      if (!refClean || !usrClean) return null;
+      if (isPitch) {
+        const refVoiced = refRaw.filter(v => v !== null).length;
+        const usrVoiced = userRaw.filter(v => v !== null).length;
+        if (refVoiced < 6 || usrVoiced < 6) return null;
       }
-      if (dx < 1e-6 || dy < 1e-6) return null;
-      const r = num / Math.sqrt(dx * dy); // -1..1
-      // Map correlation smoothly into intuitive 0..100 score
-      const score = Math.round(Math.max(0, Math.min(100, ((r + 0.25) / 1.15) * 100)));
-      return score;
+
+      const n = refClean.length, m = usrClean.length;
+      const a = zNorm(refClean), b = zNorm(usrClean);
+      const band = Math.max(8, Math.floor(Math.max(n, m) * 0.32));
+      const INF = 1e18;
+      const dp = Array.from({ length: n + 1 }, () => new Float64Array(m + 1).fill(INF));
+      const ptr = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1)); // 1=diag,2=up,3=left
+      dp[0][0] = 0;
+
+      for (let i = 1; i <= n; i++) {
+        const jMin = Math.max(1, i - band);
+        const jMax = Math.min(m, i + band);
+        for (let j = jMin; j <= jMax; j++) {
+          const cost = Math.abs(a[i - 1] - b[j - 1]);
+          let best = dp[i - 1][j - 1], dir = 1;
+          if (dp[i - 1][j] + 0.08 < best) { best = dp[i - 1][j] + 0.08; dir = 2; }
+          if (dp[i][j - 1] + 0.08 < best) { best = dp[i][j - 1] + 0.08; dir = 3; }
+          dp[i][j] = best + cost;
+          ptr[i][j] = dir;
+        }
+      }
+
+      // Backtrack optimal warping path to align user curve onto reference indices
+      let i = n, j = m;
+      const sums = new Float64Array(n);
+      const cnts = new Uint16Array(n);
+      let pathLen = 0, rawDist = 0;
+      while (i > 0 && j > 0) {
+        sums[i - 1] += usrClean[j - 1];
+        cnts[i - 1] += 1;
+        rawDist += Math.abs(a[i - 1] - b[j - 1]);
+        pathLen++;
+        const d = ptr[i][j];
+        if (d === 1) { i--; j--; }
+        else if (d === 2) i--;
+        else j--;
+      }
+      const avgDist = pathLen ? rawDist / pathLen : 2.0;
+      // Map average z-normalized L1 distance onto intuitive 0..100 shape score
+      const score = Math.round(Math.max(0, Math.min(100, (1 - Math.max(0, avgDist - 0.18) / 1.45) * 100)));
+      const warpedUser = new Array(n);
+      for (let k = 0; k < n; k++) warpedUser[k] = cnts[k] ? sums[k] / cnts[k] : usrClean[Math.min(m - 1, k)];
+      return { score, warpedUser };
     }
 
     async function getRefAudioBuffer(item) {
@@ -359,8 +424,10 @@
         const userA = analyzeSpeech(userCh, userBuf.sampleRate, 64);
         if (!refA || !userA) return null;
 
-        const rhythmScore = pearsonScore(refA.env, userA.env, false);
-        const pitchScore = pearsonScore(refA.pitch, userA.pitch, true);
+        const envRes = dtwAlign(refA.env, userA.env, false);
+        const pitchRes = dtwAlign(refA.pitch, userA.pitch, true);
+        const rhythmScore = envRes ? envRes.score : null;
+        const pitchScore = pitchRes ? pitchRes.score : null;
         let overall = rhythmScore || 0;
         if (pitchScore !== null && rhythmScore !== null) overall = Math.round(rhythmScore * 0.45 + pitchScore * 0.55);
         else if (pitchScore !== null) overall = pitchScore;
@@ -374,9 +441,9 @@
           activeDurSec: userA.activeDurSec,
           refDurSec: refA.activeDurSec,
           refEnv: refA.env,
-          userEnv: userA.env,
+          userEnv: envRes ? envRes.warpedUser : userA.env,
           refPitch: refA.pitch,
-          userPitch: userA.pitch
+          userPitch: pitchRes ? pitchRes.warpedUser : userA.pitch
         };
       } catch (e) {
         return null;
@@ -624,7 +691,7 @@
                   : "bg-rose-50 border-rose-300 text-rose-800";
         scoreBadge = `
           <button data-chart-toggle="${rk}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition ${cls}">
-            <span>音调/节奏重合度 <strong>${an.overall}分</strong></span>
+            <span>波形形状相似度 <strong>${an.overall}分</strong></span>
             <span class="text-[10px] opacity-80">${openChart ? "收起波形 ▲" : "点击看波形 ▼"}</span>
           </button>`;
       }
@@ -649,7 +716,7 @@
               <canvas data-canvas="${rk}" class="w-full h-[112px] rounded-lg border border-stone-100 block"></canvas>
               <div class="flex items-center justify-between text-[10px] text-stone-500">
                 <span><span class="inline-block w-3 border-t-2 border-dashed border-slate-500 align-middle mr-1"></span>原声曲线</span>
-                <span><span class="inline-block w-3 border-t-2 border-[#c8102e] align-middle mr-1"></span>你的曲线（已对齐起止）</span>
+                <span><span class="inline-block w-3 border-t-2 border-[#c8102e] align-middle mr-1"></span>你的曲线（已按波峰形状弹性对齐，忽略语速差）</span>
               </div>
             </div>
           ` : ""}
