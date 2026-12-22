@@ -1070,7 +1070,18 @@
       return SOURCE_STYLES[source] || "bg-stone-100 text-stone-700 border-stone-200";
     }
 
-    const EMBEDDED_AUDIO = {};
+    const EMBEDDED_AUDIO = {
+      "ann-myna-20261221": "./audio/ann_myna_20261221.mp3",
+      "ann-badminton-20261221": "./audio/ann_badminton_20261221.mp3",
+      "ann-santa-20261221": "./audio/ann_santa_20261221.mp3",
+      "ntv-deaflympics-20261221": "./audio/ntv_deaflympics_20261221.mp3",
+      "tbs-lunch-20261221": "./audio/tbs_lunch_20261221.mp3",
+      "ntv-poll-20261221": "./audio/ntv_poll_20261221.mp3"
+    };
+    function getAudioSrc(item) {
+      if (!item) return "";
+      return item.audioUrl || EMBEDDED_AUDIO[item.id] || "";
+    }
     let ttsAudio = new Audio();
     ttsAudio.preload = "auto";
 
@@ -1097,7 +1108,7 @@
     function handleSegmentPlaybackTick(audioEl) {
       if (!audioEl || audioEl.paused) return;
       const item = state.news.find((n) => n.id === state.selectedId);
-      if (!item || !EMBEDDED_AUDIO[item.id]) return;
+      if (!item || !getAudioSrc(item)) return;
 
       if ((state.ui.playMode === "once" || state.ui.playMode === "loop") && segmentBounds) {
         if (audioEl.currentTime >= segmentBounds.end) {
@@ -1151,7 +1162,7 @@
     });
 
     function ensureAudioLoaded(item) {
-      const uri = item && EMBEDDED_AUDIO[item.id];
+      const uri = getAudioSrc(item);
       if (!uri) return false;
       if (ttsAudio.dataset.newsId !== item.id) {
         ttsAudio.src = uri;
@@ -1176,7 +1187,7 @@
     function speakJapanese(text, idx = -1, onEnd = null) {
       const item = state.news.find((n) => n.id === state.selectedId);
       const visPlayer = document.getElementById("inline-tts-player");
-      if (item && EMBEDDED_AUDIO[item.id]) {
+      if (item && getAudioSrc(item)) {
         const player = visPlayer || (ensureAudioLoaded(item) ? ttsAudio : null);
         if (player === visPlayer && !ttsAudio.paused) ttsAudio.pause();
         const playFromIdx = () => {
@@ -1559,7 +1570,7 @@
       const visPlayer = document.getElementById("inline-tts-player");
       if (visPlayer) visPlayer.pause();
 
-      if (!item || !EMBEDDED_AUDIO[item.id] || !userUrl) {
+      if (!item || !getAudioSrc(item) || !userUrl) {
         showToast("请确认该新闻有原声音频且你已完成录音。");
         return;
       }
@@ -1825,13 +1836,13 @@
             </div>
           </div>
 
-          ${EMBEDDED_AUDIO[item.id] ? `
+          ${getAudioSrc(item) ? `
             <div class="mt-3 p-3 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center gap-3">
               <div class="flex items-center gap-1.5 text-xs font-semibold text-stone-700 shrink-0">
                 <i data-lucide="headphones" class="w-4 h-4 text-[#c8102e]"></i>
                 内嵌日语播报音频
               </div>
-              <audio id="inline-tts-player" controls src="${EMBEDDED_AUDIO[item.id]}" class="h-9 flex-1 min-w-[200px]"></audio>
+              <audio id="inline-tts-player" controls src="${getAudioSrc(item)}" class="h-9 flex-1 min-w-[200px]"></audio>
               <span class="text-[11px] text-stone-500 shrink-0">支持调速与拖动进度</span>
             </div>
           ` : ""}
@@ -2173,7 +2184,7 @@
           state.ui.playMode = btn.dataset.playMode;
           const activeIdx = state.ui.activeSentenceIdx >= 0 ? state.ui.activeSentenceIdx : 0;
           const player = inlinePlayer || ttsAudio;
-          if ((state.ui.playMode === "once" || state.ui.playMode === "loop") && EMBEDDED_AUDIO[item.id] && player && player.readyState >= 1) {
+          if ((state.ui.playMode === "once" || state.ui.playMode === "loop") && getAudioSrc(item) && player && player.readyState >= 1) {
             const range = getSentenceRange(item, activeIdx, player);
             segmentBounds = { idx: activeIdx, start: range.start, end: range.end };
           } else {
@@ -2461,7 +2472,7 @@
         const visPlayer = document.getElementById("inline-tts-player");
         const refPlayer = (visPlayer && visPlayer.readyState >= 1) ? visPlayer : ((ttsAudio && ttsAudio.readyState >= 1) ? ttsAudio : null);
         let computedRefDur = 0;
-        if (startItem && EMBEDDED_AUDIO[startItem.id] && refPlayer) {
+        if (startItem && getAudioSrc(startItem) && refPlayer) {
           if (activeRecTarget) {
             const r = getSentenceRange(startItem, activeRecTarget.idx, refPlayer);
             computedRefDur = Math.max(0.2, r.end - r.start);
