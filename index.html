@@ -32,13 +32,14 @@
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#c8102e] text-white flex items-center justify-center font-bold text-xs sm:text-sm">N2</div>
         <div class="hidden sm:block min-w-0">
           <div class="font-bold text-sm text-stone-900 truncate">日本語口語＆N2聴解スタジオ</div>
-          <div class="text-[11px] text-stone-500">60天 × 每日5篇｜轻壳按需加载音频</div>
+          <div class="text-[11px] text-stone-500">60天 × 每日5篇｜音调/节奏自动分析</div>
         </div>
       </div>
-      <nav class="flex items-center gap-1 bg-stone-100 p-1 rounded-xl shrink-0">
-        <button data-tab="studio" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium">跟读工作台</button>
-        <button data-tab="list" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium">60天计划</button>
-        <button data-tab="resources" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium">播客与N2资源</button>
+      <nav class="flex items-center gap-0.5 sm:gap-1 bg-stone-100 p-1 rounded-xl shrink-0 overflow-x-auto">
+        <button data-tab="studio" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">工作台</button>
+        <button data-tab="favs" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">收藏<span id="nav-fav-count" class="ml-0.5 text-[10px]"></span></button>
+        <button data-tab="list" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">60天</button>
+        <button data-tab="resources" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">资源</button>
       </nav>
       <div class="hidden md:flex items-center gap-2 text-xs text-stone-500 shrink-0">
         <span id="header-progress" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">加载中…</span>
@@ -71,6 +72,8 @@
         <div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-xs text-stone-500">正在加载 60 天课程清单（lessons.json）…</div>
       </div>
     </section>
+
+    <section id="view-favs" class="hidden space-y-3"></section>
 
     <section id="view-list" class="hidden">
       <div class="bg-white rounded-2xl border border-stone-200 overflow-x-auto">
@@ -121,6 +124,7 @@
     ];
 
     const STORAGE_KEY = "jp_speaking_60d_v1";
+    const FAV_KEY = "jp_speaking_60d_favs_v1";
     const STATUS_META = {
       todo: { label: "未练习", cls: "bg-stone-100 text-stone-600 border-stone-200" },
       doing: { label: "练习中", cls: "bg-amber-50 text-amber-700 border-amber-200" },
@@ -134,13 +138,27 @@
 
     let ITEMS = [];
     let savedMeta = {};
+    let favMap = {};
     try { savedMeta = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (_) {}
+    try { favMap = JSON.parse(localStorage.getItem(FAV_KEY) || "{}"); } catch (_) {}
 
     const state = {
       tab: "studio",
       selectedId: null,
       filters: { day: "1", category: "all", status: "all", q: "" },
-      ui: { showZh: true, showPitch: true, playMode: "once", rate: 1.0, practiceMode: "shadow", retellRevealed: {}, activeSentenceIdx: -1, quizChoice: {}, quizReveal: {} },
+      ui: {
+        showZh: true,
+        showPitch: true,
+        playMode: "once",
+        rate: 1.0,
+        practiceMode: "shadow",
+        retellRevealed: {},
+        activeSentenceIdx: -1,
+        quizChoice: {},
+        quizReveal: {},
+        chartOpen: {},     // rk -> true/false (hidden until user clicks score badge)
+        chartMetric: {}    // rk -> "pitch" | "rms"
+      },
       recordings: {},
       activeRecKey: null,
       activeRecMode: null,
@@ -152,7 +170,13 @@
 
     const mainAudio = document.getElementById("main-audio");
     const abUserAudio = document.getElementById("ab-user-audio");
-    let abTimer = null, toastTimer = null;
+    const refBufferCache = {}; // itemId -> AudioBuffer
+    let audioCtx = null, abTimer = null, toastTimer = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -170,12 +194,244 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedMeta)); } catch (_) {}
       renderHeader(); renderAll();
     }
+    function isFav(itemId, idx) { return !!favMap[`${itemId}:s:${idx}`]; }
+    function toggleFav(itemId, idx) {
+      const k = `${itemId}:s:${idx}`;
+      if (favMap[k]) { delete favMap[k]; showToast("已取消收藏"); }
+      else { favMap[k] = { itemId, idx, ts: Date.now() }; showToast("已收藏到「收藏」标签，随时回来集中复练"); }
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(favMap)); } catch (_) {}
+      updateFavBadge();
+      renderAll();
+    }
+    function updateFavBadge() {
+      const c = Object.keys(favMap).length;
+      const el = document.getElementById("nav-fav-count");
+      if (el) el.textContent = c ? `(${c})` : "";
+    }
     function getItem(id) { return ITEMS.find(x => x.id === id) || ITEMS[0]; }
     function formatTimer(sec) {
       const s = Math.max(0, Math.round(sec));
       return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
     }
 
+    // =========================================================================
+    // Audio Analysis: Auto-trim leading/trailing silence & brief noise,
+    // extract RMS energy envelope + normalized F0 pitch contour (semitones)
+    // =========================================================================
+    function analyzeSpeech(samples, sr, targetLen = 64) {
+      const frameLen = Math.max(128, Math.floor(sr * 0.025)); // 25ms
+      const hop = Math.max(64, Math.floor(sr * 0.015));       // 15ms
+      const nFrames = Math.floor((samples.length - frameLen) / hop);
+      if (nFrames < 8) return null;
+
+      // 1. Frame RMS energy
+      const rms = new Float32Array(nFrames);
+      for (let i = 0; i < nFrames; i++) {
+        let sum = 0, off = i * hop;
+        for (let j = 0; j < frameLen; j++) { const v = samples[off + j]; sum += v * v; }
+        rms[i] = Math.sqrt(sum / frameLen);
+      }
+      const sorted = Array.from(rms).sort((a, b) => a - b);
+      const noiseFloor = sorted[Math.floor(nFrames * 0.15)] || 0.001;
+      const peak = sorted[Math.floor(nFrames * 0.98)] || 0.01;
+      const thr = Math.max(noiseFloor * 3.0, peak * 0.11);
+
+      // 2. Reject brief impulse noise spikes before real speech:
+      //    require >= 4 consecutive frames (~60ms) above threshold for onset
+      const needRun = 4;
+      let startF = 0, endF = nFrames - 1;
+      for (let i = 0; i <= nFrames - needRun; i++) {
+        let ok = true;
+        for (let k = 0; k < needRun; k++) if (rms[i + k] < thr) { ok = false; break; }
+        if (ok) { startF = Math.max(0, i - 1); break; }
+      }
+      for (let i = nFrames - needRun; i >= startF; i--) {
+        let ok = true;
+        for (let k = 0; k < needRun; k++) if (rms[i + k] < thr) { ok = false; break; }
+        if (ok) { endF = Math.min(nFrames - 1, i + needRun); break; }
+      }
+      const trimmedStartSec = (startF * hop) / sr;
+      const activeDurSec = Math.max(0.2, ((endF - startF + 1) * hop) / sr);
+      const trimmedEndSec = Math.max(0, (samples.length / sr) - trimmedStartSec - activeDurSec);
+
+      // 3. Normalized RMS envelope on trimmed region
+      const subLen = Math.max(1, endF - startF + 1);
+      const env = new Array(targetLen);
+      let maxEnv = 0.0001;
+      for (let k = 0; k < targetLen; k++) {
+        const fi = startF + Math.min(subLen - 1, Math.floor((k / targetLen) * subLen));
+        env[k] = rms[fi];
+        if (env[k] > maxEnv) maxEnv = env[k];
+      }
+      for (let k = 0; k < targetLen; k++) env[k] = Math.min(1, env[k] / maxEnv);
+
+      // 4. Autocorrelation F0 pitch contour (80 Hz - 420 Hz)
+      const minLag = Math.floor(sr / 420);
+      const maxLag = Math.floor(sr / 80);
+      const rawF0 = [];
+      const f0At = new Float32Array(targetLen);
+      for (let k = 0; k < targetLen; k++) {
+        const fi = startF + Math.min(subLen - 1, Math.floor((k / targetLen) * subLen));
+        if (rms[fi] < thr * 0.9) { f0At[k] = NaN; continue; }
+        const off = fi * hop;
+        let bestLag = -1, bestCorr = 0.42;
+        // Energy of frame
+        let e0 = 0;
+        for (let j = 0; j < frameLen; j++) { const v = samples[off + j]; e0 += v * v; }
+        if (e0 < 1e-6) { f0At[k] = NaN; continue; }
+        for (let lag = minLag; lag <= maxLag; lag++) {
+          let sum = 0;
+          const lim = frameLen - lag;
+          for (let j = 0; j < lim; j++) sum += samples[off + j] * samples[off + j + lag];
+          const corr = sum / e0;
+          if (corr > bestCorr) { bestCorr = corr; bestLag = lag; }
+        }
+        if (bestLag > 0) {
+          const hz = sr / bestLag;
+          f0At[k] = hz;
+          rawF0.push(hz);
+        } else {
+          f0At[k] = NaN;
+        }
+      }
+
+      // Normalize F0 to semitones relative to speaker's median pitch (gender/voice invariant!)
+      const pitch = new Array(targetLen).fill(null);
+      if (rawF0.length >= 4) {
+        const sf = rawF0.slice().sort((a, b) => a - b);
+        const med = sf[Math.floor(sf.length / 2)];
+        for (let k = 0; k < targetLen; k++) {
+          if (!Number.isNaN(f0At[k])) {
+            const st = 12 * Math.log2(f0At[k] / med);
+            pitch[k] = Math.max(-10, Math.min(10, st));
+          }
+        }
+      }
+
+      return { trimmedStartSec, trimmedEndSec, activeDurSec, env, pitch };
+    }
+
+    function pearsonScore(a, b, isPitch = false) {
+      let xs = [], ys = [];
+      for (let i = 0; i < a.length; i++) {
+        if (isPitch && (a[i] === null || b[i] === null)) continue;
+        xs.push(a[i]); ys.push(b[i]);
+      }
+      if (xs.length < 6) return null;
+      const mx = xs.reduce((p, c) => p + c, 0) / xs.length;
+      const my = ys.reduce((p, c) => p + c, 0) / ys.length;
+      let num = 0, dx = 0, dy = 0;
+      for (let i = 0; i < xs.length; i++) {
+        const vx = xs[i] - mx, vy = ys[i] - my;
+        num += vx * vy; dx += vx * vx; dy += vy * vy;
+      }
+      if (dx < 1e-6 || dy < 1e-6) return null;
+      const r = num / Math.sqrt(dx * dy); // -1..1
+      // Map correlation smoothly into intuitive 0..100 score
+      const score = Math.round(Math.max(0, Math.min(100, ((r + 0.25) / 1.15) * 100)));
+      return score;
+    }
+
+    async function getRefAudioBuffer(item) {
+      if (refBufferCache[item.id]) return refBufferCache[item.id];
+      const url = item.audioUrl || `./audio/${item.id}.mp3`;
+      const resp = await fetch(url);
+      const ab = await resp.arrayBuffer();
+      const ctx = getAudioCtx();
+      const buf = await ctx.decodeAudioData(ab);
+      refBufferCache[item.id] = buf;
+      return buf;
+    }
+
+    async function computeOverlapAnalysis(item, idx, userBlob) {
+      try {
+        const ctx = getAudioCtx();
+        const [refBuf, userAb] = await Promise.all([getRefAudioBuffer(item), userBlob.arrayBuffer()]);
+        const userBuf = await ctx.decodeAudioData(userAb);
+        const sen = item.sentences[idx];
+        const rSr = refBuf.sampleRate;
+        const rS = Math.max(0, Math.floor(sen.start * rSr));
+        const rE = Math.min(refBuf.length, Math.floor(sen.end * rSr));
+        const refSlice = refBuf.getChannelData(0).subarray(rS, rE);
+        const userCh = userBuf.getChannelData(0);
+
+        const refA = analyzeSpeech(refSlice, rSr, 64);
+        const userA = analyzeSpeech(userCh, userBuf.sampleRate, 64);
+        if (!refA || !userA) return null;
+
+        const rhythmScore = pearsonScore(refA.env, userA.env, false);
+        const pitchScore = pearsonScore(refA.pitch, userA.pitch, true);
+        let overall = rhythmScore || 0;
+        if (pitchScore !== null && rhythmScore !== null) overall = Math.round(rhythmScore * 0.45 + pitchScore * 0.55);
+        else if (pitchScore !== null) overall = pitchScore;
+
+        return {
+          overall,
+          rhythmScore: rhythmScore ?? overall,
+          pitchScore,
+          trimmedStartSec: userA.trimmedStartSec,
+          trimmedEndSec: userA.trimmedEndSec,
+          activeDurSec: userA.activeDurSec,
+          refDurSec: refA.activeDurSec,
+          refEnv: refA.env,
+          userEnv: userA.env,
+          refPitch: refA.pitch,
+          userPitch: userA.pitch
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function drawOverlapCanvas(canvas, analysis, metric) {
+      if (!canvas || !analysis) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 300;
+      const h = 112;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      // Background grid
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 1;
+      for (let y = 20; y < h; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const padX = 8, padY = 12, uw = w - padX * 2, uh = h - padY * 2;
+      const drawSeries = (arr, color, isPitch, dash = false) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = dash ? 2 : 2.2;
+        if (dash) ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < arr.length; i++) {
+          const val = arr[i];
+          if (isPitch && val === null) { started = false; continue; }
+          const x = padX + (i / (arr.length - 1)) * uw;
+          const y = isPitch
+            ? padY + uh * (0.5 - val / 22)
+            : padY + uh * (1 - val);
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      const isPitch = metric === "pitch";
+      drawSeries(isPitch ? analysis.refPitch : analysis.refEnv, "#475569", isPitch, true);
+      drawSeries(isPitch ? analysis.userPitch : analysis.userEnv, "#c8102e", isPitch, false);
+    }
+
+    // =========================================================================
+    // Rendering & Playback
+    // =========================================================================
     function renderPitchLine(notation) {
       if (!notation) return "";
       return String(notation).trim().split(/\s+/).map(ph => {
@@ -242,7 +498,6 @@
         el.classList.toggle("sentence-active", Number(el.dataset.idx) === state.ui.activeSentenceIdx);
       });
     }
-
     function playAB(recKey, item, idx) {
       const rec = state.recordings[recKey];
       if (!rec || !rec.url || !item.audioReady) return;
@@ -262,7 +517,7 @@
       if (mainAudio.readyState >= 1) go(); else { mainAudio.addEventListener("loadedmetadata", go, { once: true }); mainAudio.load(); }
     }
 
-    async function toggleRec(recKey, mode) {
+    async function toggleRec(recKey, mode, item, idx) {
       if (state.activeRecKey === recKey) { if (state.mediaRecorder) state.mediaRecorder.stop(); return; }
       if (state.activeRecKey && state.mediaRecorder) state.mediaRecorder.stop();
       stopAudio();
@@ -272,18 +527,34 @@
         const t0 = Date.now(), mr = new MediaRecorder(stream);
         state.mediaRecorder = mr;
         mr.ondataavailable = e => { if (e.data.size > 0) state.mediaChunks.push(e.data); };
-        mr.onstop = () => {
+        mr.onstop = async () => {
           stream.getTracks().forEach(t => t.stop()); clearInterval(state.recTimerInterval);
           const blob = new Blob(state.mediaChunks, { type: mr.mimeType || "audio/webm" });
           const prev = state.recordings[recKey] || {};
           state.recordings[recKey] = {
             url: URL.createObjectURL(blob),
+            blob,
             duration: Math.max(0.4, (Date.now()-t0)/1000),
             mode,
-            transcript: prev.transcript || ""
+            transcript: prev.transcript || "",
+            analysis: null,
+            analyzing: true
           };
           state.ui.retellRevealed[recKey] = true;
-          state.activeRecKey = null; state.activeRecMode = null; renderDetail();
+          state.activeRecKey = null; state.activeRecMode = null;
+          renderAll();
+
+          if (item && item.audioReady) {
+            const analysis = await computeOverlapAnalysis(item, idx, blob);
+            if (state.recordings[recKey]) {
+              state.recordings[recKey].analysis = analysis;
+              state.recordings[recKey].analyzing = false;
+              renderAll();
+            }
+          } else {
+            state.recordings[recKey].analyzing = false;
+            renderAll();
+          }
         };
         mr.start();
         state.recTimerInterval = setInterval(() => {
@@ -291,7 +562,7 @@
           const el = document.querySelector(`[data-timer="${recKey}"]`);
           if (el) el.textContent = formatTimer(state.recTimerSec);
         }, 1000);
-        renderDetail();
+        renderAll();
       } catch (_) { showToast("无法开启麦克风，请检查浏览器权限"); }
     }
 
@@ -333,10 +604,111 @@
       return { label, cls, refPct: Math.round((refDur/maxD)*100), userPct: Math.round((userDur/maxD)*100), refText: refDur.toFixed(1)+"s", userText: userDur.toFixed(1)+"s" };
     }
 
+    function buildRecDiagnosticHtml(rk, s, item, idx) {
+      const rec = state.recordings[rk];
+      if (!rec) return "";
+      const an = rec.analysis;
+      const activeDur = an ? an.activeDurSec : rec.duration;
+      const refDur = an ? an.refDurSec : Math.max(0.5, s.end - s.start);
+      const pace = getPaceSummary(refDur, activeDur);
+      const diff = rec.transcript ? diffChars(s.ja, rec.transcript) : null;
+      const openChart = !!state.ui.chartOpen[rk];
+      const metric = state.ui.chartMetric[rk] || "pitch";
+
+      let scoreBadge = "";
+      if (rec.analyzing) {
+        scoreBadge = `<span class="px-2 py-1 rounded-lg bg-stone-100 text-stone-500 text-[10px]">正在自动裁除开口前杂音并计算重合度…</span>`;
+      } else if (an) {
+        const cls = an.overall >= 78 ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                  : an.overall >= 55 ? "bg-amber-50 border-amber-300 text-amber-800"
+                  : "bg-rose-50 border-rose-300 text-rose-800";
+        scoreBadge = `
+          <button data-chart-toggle="${rk}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition ${cls}">
+            <span>音调/节奏重合度 <strong>${an.overall}分</strong></span>
+            <span class="text-[10px] opacity-80">${openChart ? "收起波形 ▲" : "点击看波形 ▼"}</span>
+          </button>`;
+      }
+
+      return `
+        <div class="mt-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-2">
+            <audio controls src="${rec.url}" class="h-7 flex-1 min-w-[150px]"></audio>
+            <button data-ab="${rk}" class="px-2 py-1 rounded bg-stone-900 text-white">A/B 对照</button>
+            <a download="rec-${rk.replace(/[^a-zA-Z0-9_-]/g,'_')}.webm" href="${rec.url}" class="px-2 py-1 rounded bg-white border border-stone-300 text-stone-700">下载</a>
+          </div>
+          ${scoreBadge ? `<div class="flex flex-wrap items-center gap-2">${scoreBadge}</div>` : ""}
+          ${an && openChart ? `
+            <div class="p-2.5 rounded-xl bg-white border border-stone-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                <div class="inline-flex bg-stone-100 rounded-lg p-0.5">
+                  <button data-cmetric="${rk}" data-mv="pitch" class="px-2 py-0.5 rounded font-medium ${metric==="pitch"?"bg-white text-stone-900 shadow-sm":"text-stone-500"}">音调起伏 F0（${an.pitchScore !== null ? an.pitchScore+"分" : "—"}）</button>
+                  <button data-cmetric="${rk}" data-mv="rms" class="px-2 py-0.5 rounded font-medium ${metric==="rms"?"bg-white text-stone-900 shadow-sm":"text-stone-500"}">音量节奏（${an.rhythmScore}分）</button>
+                </div>
+                <span class="text-stone-400">已自动裁掉开口前 ${an.trimmedStartSec.toFixed(2)}s 静音/杂音</span>
+              </div>
+              <canvas data-canvas="${rk}" class="w-full h-[112px] rounded-lg border border-stone-100 block"></canvas>
+              <div class="flex items-center justify-between text-[10px] text-stone-500">
+                <span><span class="inline-block w-3 border-t-2 border-dashed border-slate-500 align-middle mr-1"></span>原声曲线</span>
+                <span><span class="inline-block w-3 border-t-2 border-[#c8102e] align-middle mr-1"></span>你的曲线（已对齐起止）</span>
+              </div>
+            </div>
+          ` : ""}
+          ${pace ? `
+            <div class="space-y-1">
+              <div class="flex justify-between"><span class="text-stone-500">有效发声时长对比</span><span class="px-1.5 py-0.5 rounded-full border text-[10px] font-semibold ${pace.cls}">${pace.label}</span></div>
+              <div class="flex items-center gap-2"><span class="w-8 text-stone-400">原声</span><div class="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden"><div class="h-full bg-stone-500" style="width:${pace.refPct}%"></div></div><span class="w-10 text-right font-mono">${pace.refText}</span></div>
+              <div class="flex items-center gap-2"><span class="w-8 text-stone-400">你的</span><div class="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden"><div class="h-full bg-[#c8102e]" style="width:${pace.userPct}%"></div></div><span class="w-10 text-right font-mono">${pace.userText}</span></div>
+            </div>
+          ` : ""}
+          <div class="pt-1 border-t border-stone-200/80 space-y-1.5">
+            <div class="text-[11px] font-medium text-stone-600">逐字比对（点输入框 → 切日语语音输入后点「比对」）</div>
+            <div class="flex gap-1.5">
+              <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="手机日文语音输入粘贴后点「比对」" class="flex-1 px-2 py-1 rounded border bg-white font-jp" />
+              <button data-cmp="${rk}" class="px-2.5 py-1 rounded bg-[#c8102e] text-white">比对</button>
+            </div>
+            ${diff ? `
+              <div class="p-2 rounded bg-white border font-jp space-y-1">
+                <div class="flex justify-between text-[10px] text-stone-500"><span>绿=命中 / 红=漏读 / 橙=多读或误识</span><strong class="text-xs text-stone-900">匹配度 ${diff.score}%</strong></div>
+                <div><span class="text-[10px] text-stone-400 mr-1">原</span>${diff.refHtml}</div>
+                <div><span class="text-[10px] text-stone-400 mr-1">读</span>${diff.hypHtml}</div>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindDiagEvents(container) {
+      container.querySelectorAll("[data-canvas]").forEach(cv => {
+        const rk = cv.dataset.canvas;
+        const rec = state.recordings[rk];
+        if (rec && rec.analysis) drawOverlapCanvas(cv, rec.analysis, state.ui.chartMetric[rk] || "pitch");
+      });
+      container.querySelectorAll("[data-chart-toggle]").forEach(b => b.onclick = () => {
+        const rk = b.dataset.chartToggle;
+        state.ui.chartOpen[rk] = !state.ui.chartOpen[rk];
+        renderAll();
+      });
+      container.querySelectorAll("[data-cmetric]").forEach(b => b.onclick = () => {
+        state.ui.chartMetric[b.dataset.cmetric] = b.dataset.mv;
+        renderAll();
+      });
+      container.querySelectorAll("[data-cmp]").forEach(b => b.onclick = () => {
+        const k = b.dataset.cmp;
+        const inp = container.querySelector(`[data-inp="${k}"]`);
+        state.recordings[k].transcript = inp ? inp.value.trim() : "";
+        renderAll();
+      });
+      container.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => {
+        toggleFav(b.dataset.favItem, Number(b.dataset.favIdx));
+      });
+    }
+
     function renderHeader() {
       const done = ITEMS.filter(x => getStatus(x.id) === "done").length;
       const ready = ITEMS.filter(x => x.audioReady).length;
-      document.getElementById("header-progress").textContent = `已完成 ${done}/${ITEMS.length} · 音频已就绪 ${ready}/${ITEMS.length}`;
+      document.getElementById("header-progress").textContent = `已完成 ${done}/${ITEMS.length} · 音频 ${ready}/${ITEMS.length}`;
+      updateFavBadge();
     }
 
     function populateDays() {
@@ -406,11 +778,7 @@
               <p class="text-xs text-stone-500">${escapeHtml(item.subtitle)}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              ${item.sourceUrl ? `
-                <a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#c8102e] text-xs font-medium inline-flex items-center gap-1">
-                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>原声参考
-                </a>
-              ` : ""}
+              ${item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#c8102e] text-xs font-medium inline-flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i>原声参考</a>` : ""}
               <select id="detail-status" class="px-2.5 py-1.5 rounded-xl border text-xs font-medium ${STATUS_META[st].cls}">
                 <option value="todo" ${st==="todo"?"selected":""}>未练习</option>
                 <option value="doing" ${st==="doing"?"selected":""}>练习中</option>
@@ -482,17 +850,20 @@
               const isBlind = state.ui.practiceMode === "retell";
               const isRevealed = !!state.ui.retellRevealed[rk];
               const hideJp = isBlind && !isRevealed;
-              const rec = state.recordings[rk];
-              const diff = rec && rec.transcript ? diffChars(s.ja, rec.transcript) : null;
-              const pace = rec ? getPaceSummary(Math.max(0.5, s.end - s.start), rec.duration) : null;
+              const faved = isFav(item.id, idx);
               return `
                 <div data-idx="${idx}" class="sentence-row p-3.5 hover:bg-stone-50/70 ${state.ui.activeSentenceIdx===idx?"sentence-active":""}">
                   <div class="flex items-start gap-2.5">
                     <button data-pidx="${idx}" class="w-7 h-7 rounded-full bg-stone-100 hover:bg-[#c8102e] hover:text-white text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
                     <div class="flex-1 min-w-0 space-y-1">
-                      <div class="flex items-center gap-2 text-[10px]">
-                        <span class="px-1.5 py-0.5 rounded font-semibold ${idx%2===0?"bg-stone-800 text-white":"bg-rose-100 text-[#c8102e]"}">${escapeHtml(s.speaker)}</span>
-                        <span class="font-mono text-stone-400">${s.start.toFixed(2)}s – ${s.end.toFixed(2)}s</span>
+                      <div class="flex items-center justify-between gap-2 text-[10px]">
+                        <div class="flex items-center gap-2">
+                          <span class="px-1.5 py-0.5 rounded font-semibold ${idx%2===0?"bg-stone-800 text-white":"bg-rose-100 text-[#c8102e]"}">${escapeHtml(s.speaker)}</span>
+                          <span class="font-mono text-stone-400">${s.start.toFixed(2)}s – ${s.end.toFixed(2)}s</span>
+                        </div>
+                        <button data-fav="1" data-fav-item="${escapeHtml(item.id)}" data-fav-idx="${idx}" class="px-1.5 py-0.5 rounded-lg border text-[11px] transition ${faved?"bg-amber-50 border-amber-300 text-amber-600 font-semibold":"bg-white border-stone-200 text-stone-400 hover:text-amber-500"}" title="收藏单句以便反复练习">
+                          ${faved ? "★ 已收藏" : "☆ 收藏"}
+                        </button>
                       </div>
                       ${hideJp ? `
                         <div class="p-2.5 rounded-xl bg-amber-50/70 border border-dashed border-amber-300 flex items-center justify-between gap-2 text-[11px] text-amber-800">
@@ -503,43 +874,14 @@
                         ${state.ui.showPitch && s.pitch ? `<div class="flex flex-wrap">${renderPitchLine(s.pitch)}</div>` : ""}
                         <div data-pidx="${idx}" class="cursor-pointer font-jp text-sm sm:text-base font-medium text-stone-900">${escapeHtml(s.ja)}</div>
                       `}
-                      ${(state.ui.showZh || isBlind) ? `<div class="text-xs text-stone-600 ${hideJp ? "font-medium text-stone-800" : "text-stone-500"}">${escapeHtml(s.zh)}</div>` : ""}
+                      ${(state.ui.showZh || isBlind) ? `<div class="text-xs ${hideJp ? "font-medium text-stone-800" : "text-stone-500"}">${escapeHtml(s.zh)}</div>` : ""}
                       <div class="pt-1 flex flex-wrap gap-1.5">
                         <button data-rk="${rk}" data-rm="${isBlind ? "retell" : "shadow"}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 ${isRec?"bg-[#c8102e] text-white":"bg-stone-100 text-stone-700 hover:bg-stone-200"}">
                           <span class="${isRec?"w-1.5 h-1.5 rounded-full bg-white rec-dot":"hidden"}"></span>${isRec?`停止录音 <span data-timer="${rk}">${formatTimer(state.recTimerSec)}</span>`:(isBlind?"开始复述录音":"跟读录音")}
                         </button>
                         <button data-copy="${idx}" class="px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-stone-800 text-[11px]">复制本句纠音</button>
                       </div>
-                      ${rec ? `
-                        <div class="mt-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2 text-[11px]">
-                          <div class="flex flex-wrap items-center gap-2">
-                            <audio controls src="${rec.url}" class="h-7 flex-1 min-w-[160px]"></audio>
-                            <button data-ab="${rk}" class="px-2 py-1 rounded bg-stone-900 text-white">A/B 对照</button>
-                            <a download="rec-${rk.replace(/[^a-zA-Z0-9_-]/g,'_')}.webm" href="${rec.url}" class="px-2 py-1 rounded bg-white border border-stone-300 text-stone-700">下载</a>
-                          </div>
-                          ${pace ? `
-                            <div class="space-y-1">
-                              <div class="flex justify-between"><span class="text-stone-500">语速时长对比</span><span class="px-1.5 py-0.5 rounded-full border text-[10px] font-semibold ${pace.cls}">${pace.label}</span></div>
-                              <div class="flex items-center gap-2"><span class="w-8 text-stone-400">原声</span><div class="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden"><div class="h-full bg-stone-500" style="width:${pace.refPct}%"></div></div><span class="w-10 text-right font-mono">${pace.refText}</span></div>
-                              <div class="flex items-center gap-2"><span class="w-8 text-stone-400">你的</span><div class="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden"><div class="h-full bg-[#c8102e]" style="width:${pace.userPct}%"></div></div><span class="w-10 text-right font-mono">${pace.userText}</span></div>
-                            </div>
-                          ` : ""}
-                          <div class="pt-1 border-t border-stone-200/80 space-y-1.5">
-                            <div class="text-[11px] font-medium text-stone-600">逐字比对（点输入框 → 切日语语音输入后点「比对」）</div>
-                            <div class="flex gap-1.5">
-                              <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="手机日文语音输入粘贴后点「比对」" class="flex-1 px-2 py-1 rounded border bg-white font-jp" />
-                              <button data-cmp="${rk}" class="px-2.5 py-1 rounded bg-[#c8102e] text-white">比对</button>
-                            </div>
-                            ${diff ? `
-                              <div class="p-2 rounded bg-white border font-jp space-y-1">
-                                <div class="flex justify-between text-[10px] text-stone-500"><span>绿=命中 / 红=漏读 / 橙=多读或误识</span><strong class="text-xs text-stone-900">匹配度 ${diff.score}%</strong></div>
-                                <div><span class="text-[10px] text-stone-400 mr-1">原</span>${diff.refHtml}</div>
-                                <div><span class="text-[10px] text-stone-400 mr-1">读</span>${diff.hypHtml}</div>
-                              </div>
-                            ` : ""}
-                          </div>
-                        </div>
-                      ` : ""}
+                      ${buildRecDiagnosticHtml(rk, s, item, idx)}
                     </div>
                   </div>
                 </div>
@@ -558,9 +900,7 @@
       el.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.ui.playMode = b.dataset.mode; renderDetail(); });
       el.querySelectorAll("[data-pmode]").forEach(b => b.onclick = () => {
         state.ui.practiceMode = b.dataset.pmode;
-        if (state.ui.practiceMode === "retell") {
-          state.ui.showZh = true;
-        }
+        if (state.ui.practiceMode === "retell") state.ui.showZh = true;
         renderDetail();
       });
       const rReset = document.getElementById("btn-retell-reset");
@@ -573,19 +913,80 @@
         renderDetail();
       });
       el.querySelectorAll("[data-pidx]").forEach(b => b.onclick = () => playSentence(item, Number(b.dataset.pidx)));
-      el.querySelectorAll("[data-rk]").forEach(b => b.onclick = () => toggleRec(b.dataset.rk, b.dataset.rm));
+      el.querySelectorAll("[data-rk]").forEach(b => b.onclick = () => {
+        const idx = Number(b.dataset.rk.split(":s:")[1]);
+        toggleRec(b.dataset.rk, b.dataset.rm, item, idx);
+      });
       el.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copyCorrectionPrompt(item, Number(b.dataset.copy)));
       el.querySelectorAll("[data-ab]").forEach(b => b.onclick = () => playAB(b.dataset.ab, item, Number(b.dataset.ab.split(":s:")[1])));
-      el.querySelectorAll("[data-cmp]").forEach(b => b.onclick = () => {
-        const k = b.dataset.cmp;
-        const inp = el.querySelector(`[data-inp="${k}"]`);
-        state.recordings[k].transcript = inp ? inp.value.trim() : "";
-        renderDetail();
-      });
       el.querySelectorAll("[data-qopt]").forEach(b => b.onclick = () => { state.ui.quizChoice[item.id] = Number(b.dataset.qopt); renderDetail(); });
       const qr = document.getElementById("btn-quiz-rev");
       if (qr) qr.onclick = () => { state.ui.quizReveal[item.id] = !state.ui.quizReveal[item.id]; renderDetail(); };
+      bindDiagEvents(el);
       if (window.lucide) lucide.createIcons();
+    }
+
+    function renderFavs() {
+      const el = document.getElementById("view-favs");
+      const entries = Object.values(favMap).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (!entries.length) {
+        el.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-10 text-center text-xs text-stone-500">还没有收藏的单句。在练习时点右上角「☆ 收藏」，需要反复打磨的句子就会汇总到这里。</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-bold text-stone-900">收藏单句复练（共 ${entries.length} 句）</h2>
+          <span class="text-[11px] text-stone-400">支持直接播音、跟读评分与展开波形</span>
+        </div>
+        <div class="space-y-3">
+          ${entries.map(e => {
+            const item = ITEMS.find(x => x.id === e.itemId);
+            if (!item || !item.sentences[e.idx]) return "";
+            const s = item.sentences[e.idx];
+            const rk = `${item.id}:s:${e.idx}`, isRec = state.activeRecKey === rk;
+            return `
+              <div class="bg-white rounded-2xl border border-stone-200 p-4 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="px-1.5 py-0.5 rounded bg-stone-900 text-white text-[10px] font-bold">Day ${item.day}</span>
+                    <span class="text-stone-500 truncate">${escapeHtml(item.title)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button data-jump-item="${escapeHtml(item.id)}" class="px-2 py-0.5 rounded border border-stone-200 text-stone-600 hover:bg-stone-50">回到整篇</button>
+                    <button data-fav="1" data-fav-item="${escapeHtml(item.id)}" data-fav-idx="${e.idx}" class="px-2 py-0.5 rounded border border-amber-300 bg-amber-50 text-amber-700 font-semibold">★ 取消</button>
+                  </div>
+                </div>
+                ${state.ui.showPitch && s.pitch ? `<div class="flex flex-wrap">${renderPitchLine(s.pitch)}</div>` : ""}
+                <div class="font-jp text-base font-medium text-stone-900">${escapeHtml(s.ja)}</div>
+                <div class="text-xs text-stone-500">${escapeHtml(s.zh)}</div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <button data-fav-play="${escapeHtml(item.id)}" data-fav-pidx="${e.idx}" class="px-2.5 py-1 rounded-lg bg-[#c8102e] text-white text-[11px] font-medium">播放原声</button>
+                  <button data-fav-rec="${rk}" data-fav-item="${escapeHtml(item.id)}" data-fav-ridx="${e.idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 ${isRec?"bg-[#c8102e] text-white":"bg-stone-100 text-stone-700"}">
+                    <span class="${isRec?"w-1.5 h-1.5 rounded-full bg-white rec-dot":"hidden"}"></span>${isRec?`停止录音 <span data-timer="${rk}">${formatTimer(state.recTimerSec)}</span>`:"跟读录音"}
+                  </button>
+                </div>
+                ${buildRecDiagnosticHtml(rk, s, item, e.idx)}
+              </div>`;
+          }).join("")}
+        </div>
+      `;
+      el.querySelectorAll("[data-jump-item]").forEach(b => b.onclick = () => {
+        const it = getItem(b.dataset.jumpItem);
+        state.filters.day = String(it.day);
+        state.selectedId = it.id; state.tab = "studio"; renderAll();
+      });
+      el.querySelectorAll("[data-fav-play]").forEach(b => b.onclick = () => {
+        playSentence(getItem(b.dataset.favPlay), Number(b.dataset.favPidx), "once");
+      });
+      el.querySelectorAll("[data-fav-rec]").forEach(b => b.onclick = () => {
+        toggleRec(b.dataset.favRec, "shadow", getItem(b.dataset.favItem), Number(b.dataset.favRidx));
+      });
+      el.querySelectorAll("[data-ab]").forEach(b => b.onclick = () => {
+        const k = b.dataset.ab;
+        const [iid, rest] = k.split(":s:");
+        playAB(k, getItem(iid), Number(rest));
+      });
+      bindDiagEvents(el);
     }
 
     function renderOverview(filtered) {
@@ -624,14 +1025,16 @@
     function renderAll() {
       document.querySelectorAll(".tab-btn").forEach(b => {
         const act = b.dataset.tab === state.tab;
-        b.className = `tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium ${act?"bg-white text-stone-900 shadow-sm":"text-stone-500"}`;
+        b.className = `tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap ${act?"bg-white text-stone-900 shadow-sm":"text-stone-500"}`;
       });
-      document.getElementById("filter-bar").classList.toggle("hidden", state.tab === "resources");
+      document.getElementById("filter-bar").classList.toggle("hidden", state.tab === "resources" || state.tab === "favs");
       document.getElementById("view-studio").classList.toggle("hidden", state.tab !== "studio");
+      document.getElementById("view-favs").classList.toggle("hidden", state.tab !== "favs");
       document.getElementById("view-list").classList.toggle("hidden", state.tab !== "list");
       document.getElementById("view-resources").classList.toggle("hidden", state.tab !== "resources");
       const filtered = getFiltered();
       if (state.tab === "studio") { renderList(filtered); renderDetail(); }
+      else if (state.tab === "favs") renderFavs();
       else if (state.tab === "list") renderOverview(filtered);
       else renderResources();
       if (window.lucide) lucide.createIcons();
