@@ -41,8 +41,10 @@
         <button data-tab="list" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">60天</button>
         <button data-tab="resources" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">资源</button>
       </nav>
-      <div class="hidden md:flex items-center gap-2 text-xs text-stone-500 shrink-0">
-        <span id="header-progress" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">加载中…</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="profile-select" title="切换学习者（各自独立保存进度与收藏）" class="px-2 py-1 rounded-lg bg-stone-50 border border-stone-200 text-[11px] font-semibold text-stone-800 max-w-[84px]"></select>
+        <button id="btn-profile-edit" title="新增或重命名学习者" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-xs font-bold">+</button>
+        <span id="header-progress" class="hidden lg:inline-block px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium">加载中…</span>
       </div>
     </div>
   </header>
@@ -98,6 +100,20 @@
 
   <audio id="main-audio" preload="none"></audio>
   <audio id="ab-user-audio" preload="none"></audio>
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-xs p-4 space-y-3">
+      <div class="text-sm font-bold text-stone-900">管理学习者（各自独立记录）</div>
+      <div class="space-y-2">
+        <input id="profile-name-input" type="text" maxlength="16" placeholder="输入名字，例如：小明" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+        <div class="flex gap-2">
+          <button id="btn-profile-add" class="flex-1 py-2 rounded-xl bg-[#c8102e] text-white text-xs font-semibold hover:bg-rose-700">新增学习者</button>
+          <button id="btn-profile-rename" class="flex-1 py-2 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">重命名当前</button>
+        </div>
+      </div>
+      <p class="text-[11px] text-stone-500 leading-relaxed">提示：不同手机/浏览器访问时记录本身就完全隔离；同一台设备切换名字可分开保存进度和收藏。</p>
+      <button id="btn-profile-close" class="w-full py-1.5 rounded-xl border border-stone-200 text-xs text-stone-600 hover:bg-stone-50">关闭</button>
+    </div>
+  </div>
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
@@ -123,8 +139,59 @@
       }
     ];
 
-    const STORAGE_KEY = "jp_speaking_60d_v1";
-    const FAV_KEY = "jp_speaking_60d_favs_v1";
+    const LEGACY_STORAGE_KEY = "jp_speaking_60d_v1";
+    const LEGACY_FAV_KEY = "jp_speaking_60d_favs_v1";
+    const PROFILES_KEY = "jp_speaking_60d_profiles_v1";
+    const ACTIVE_PROFILE_KEY = "jp_speaking_60d_active_profile_v1";
+
+    let profiles = [];
+    try { profiles = JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]"); } catch (_) {}
+    if (!Array.isArray(profiles) || !profiles.length) {
+      profiles = [
+        { id: "me", name: "我" },
+        { id: "friend", name: "朋友" }
+      ];
+      try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); } catch (_) {}
+    }
+    let activeProfileId = "me";
+    try {
+      const savedP = localStorage.getItem(ACTIVE_PROFILE_KEY);
+      if (savedP && profiles.some(x => x.id === savedP)) activeProfileId = savedP;
+      else activeProfileId = profiles[0].id;
+    } catch (_) { activeProfileId = profiles[0].id; }
+
+    function getMetaKey(pid) { return pid === "me" ? LEGACY_STORAGE_KEY : `jp_speaking_60d_meta_${pid}`; }
+    function getFavKey(pid) { return pid === "me" ? LEGACY_FAV_KEY : `jp_speaking_60d_favs_${pid}`; }
+    function loadProfileData(pid) {
+      let m = {}, f = {};
+      try { m = JSON.parse(localStorage.getItem(getMetaKey(pid)) || "{}"); } catch (_) {}
+      try { f = JSON.parse(localStorage.getItem(getFavKey(pid)) || "{}"); } catch (_) {}
+      return { m, f };
+    }
+    function renderProfileSelect() {
+      const sel = document.getElementById("profile-select");
+      if (!sel) return;
+      sel.innerHTML = profiles.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("");
+      sel.value = activeProfileId;
+    }
+    function switchProfile(pid) {
+      if (!profiles.some(x => x.id === pid)) return;
+      activeProfileId = pid;
+      try { localStorage.setItem(ACTIVE_PROFILE_KEY, pid); } catch (_) {}
+      const d = loadProfileData(pid);
+      savedMeta = d.m;
+      favMap = d.f;
+      state.recordings = {};
+      state.ui.quizChoice = {};
+      state.ui.quizReveal = {};
+      state.ui.retellRevealed = {};
+      state.ui.chartOpen = {};
+      renderProfileSelect();
+      renderHeader();
+      renderAll();
+      const cur = profiles.find(x => x.id === pid);
+      showToast(`已切换到「${cur ? cur.name : pid}」的独立学习记录`);
+    }
     const STATUS_META = {
       todo: { label: "未练习", cls: "bg-stone-100 text-stone-600 border-stone-200" },
       doing: { label: "练习中", cls: "bg-amber-50 text-amber-700 border-amber-200" },
@@ -139,8 +206,7 @@
     let ITEMS = [];
     let savedMeta = {};
     let favMap = {};
-    try { savedMeta = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (_) {}
-    try { favMap = JSON.parse(localStorage.getItem(FAV_KEY) || "{}"); } catch (_) {}
+    ({ m: savedMeta, f: favMap } = loadProfileData(activeProfileId));
 
     const state = {
       tab: "studio",
@@ -191,7 +257,7 @@
     function getStatus(id) { return (savedMeta[id] && savedMeta[id].status) || "todo"; }
     function setStatus(id, st) {
       savedMeta[id] = savedMeta[id] || {}; savedMeta[id].status = st;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedMeta)); } catch (_) {}
+      try { localStorage.setItem(getMetaKey(activeProfileId), JSON.stringify(savedMeta)); } catch (_) {}
       renderHeader(); renderAll();
     }
     function isFav(itemId, idx) { return !!favMap[`${itemId}:s:${idx}`]; }
@@ -199,7 +265,7 @@
       const k = `${itemId}:s:${idx}`;
       if (favMap[k]) { delete favMap[k]; showToast("已取消收藏"); }
       else { favMap[k] = { itemId, idx, ts: Date.now() }; showToast("已收藏到「收藏」标签，随时回来集中复练"); }
-      try { localStorage.setItem(FAV_KEY, JSON.stringify(favMap)); } catch (_) {}
+      try { localStorage.setItem(getFavKey(activeProfileId), JSON.stringify(favMap)); } catch (_) {}
       updateFavBadge();
       renderAll();
     }
@@ -1116,7 +1182,36 @@
         return;
       }
       state.selectedId = ITEMS[0].id;
-      populateDays(); renderHeader();
+      renderProfileSelect(); populateDays(); renderHeader();
+      document.getElementById("profile-select").onchange = e => switchProfile(e.target.value);
+      const modal = document.getElementById("profile-modal");
+      const nameInp = document.getElementById("profile-name-input");
+      document.getElementById("btn-profile-edit").onclick = () => {
+        const cur = profiles.find(x => x.id === activeProfileId);
+        nameInp.value = cur ? cur.name : "";
+        modal.classList.remove("hidden");
+        nameInp.focus();
+      };
+      document.getElementById("btn-profile-close").onclick = () => modal.classList.add("hidden");
+      document.getElementById("btn-profile-add").onclick = () => {
+        const name = nameInp.value.trim();
+        if (!name) { showToast("请先输入名字"); return; }
+        const id = "u_" + Date.now().toString(36);
+        profiles.push({ id, name });
+        try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); } catch (_) {}
+        modal.classList.add("hidden");
+        switchProfile(id);
+      };
+      document.getElementById("btn-profile-rename").onclick = () => {
+        const name = nameInp.value.trim();
+        if (!name) { showToast("请先输入新名字"); return; }
+        const cur = profiles.find(x => x.id === activeProfileId);
+        if (cur) cur.name = name;
+        try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); } catch (_) {}
+        renderProfileSelect();
+        modal.classList.add("hidden");
+        showToast(`已重命名为「${name}」`);
+      };
       document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; renderAll(); });
       document.getElementById("filter-day").onchange = e => { state.filters.day = e.target.value; renderAll(); };
       document.getElementById("filter-category").onchange = e => { state.filters.category = e.target.value; renderAll(); };
