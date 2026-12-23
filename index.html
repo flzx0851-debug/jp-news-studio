@@ -374,7 +374,13 @@
         }
       }
 
-      return { trimmedStartSec, trimmedEndSec, activeDurSec, env, pitch };
+      const voicedCount = pitch.filter(v => v !== null).length;
+      const voicedRatio = voicedCount / targetLen;
+      const envMean = env.reduce((a, b) => a + b, 0) / targetLen;
+      const envStd = Math.sqrt(env.reduce((a, b) => a + (b - envMean) * (b - envMean), 0) / targetLen);
+      const snr = peak / Math.max(noiseFloor, 1e-6);
+      const hasSpeech = peak >= 0.015 && snr >= 3.2 && activeDurSec >= 0.35 && voicedRatio >= 0.12;
+      return { trimmedStartSec, trimmedEndSec, activeDurSec, env, pitch, peak, snr, voicedRatio, envStd, hasSpeech };
     }
 
     // Interpolate unvoiced gaps smoothly for pitch-contour DTW shape matching
@@ -456,8 +462,12 @@
         else j--;
       }
       const avgDist = pathLen ? rawDist / pathLen : 2.0;
-      // Map average z-normalized L1 distance onto intuitive 0..100 shape score
-      const score = Math.round(Math.max(0, Math.min(100, (1 - Math.max(0, avgDist - 0.18) / 1.45) * 100)));
+      // Reject nearly-flat signals so silence/noise never gets inflated by z-normalization
+      const usrMean = usrClean.reduce((p, c) => p + c, 0) / usrClean.length;
+      const usrStd = Math.sqrt(usrClean.reduce((p, c) => p + (c - usrMean) * (c - usrMean), 0) / usrClean.length);
+      if (!isPitch && usrStd < 0.09) return { score: 0, warpedUser: usrClean.map(() => 0) };
+      // Stricter mapping: random/flat shape stays low; genuine contour match scores high
+      const score = Math.round(Math.max(0, Math.min(100, (1 - Math.max(0, avgDist - 0.15) / 1.15) * 100)));
       const warpedUser = new Array(n);
       for (let k = 0; k < n; k++) warpedUser[k] = cnts[k] ? sums[k] / cnts[k] : usrClean[Math.min(m - 1, k)];
       return { score, warpedUser };
@@ -490,17 +500,47 @@
         const userA = analyzeSpeech(userCh, userBuf.sampleRate, 64);
         if (!refA || !userA) return null;
 
+        // Gate 1: No valid human speech detected (silence / pure mic hiss)
+        if (!userA.hasSpeech) {
+          return {
+            noSpeech: true,
+            overall: 0,
+            rhythmScore: 0,
+            pitchScore: null,
+            trimmedStartSec: userA.trimmedStartSec,
+            trimmedEndSec: userA.trimmedEndSec,
+            activeDurSec: 0,
+            refDurSec: refA.activeDurSec,
+            refEnv: refA.env,
+            userEnv: userA.env,
+            refPitch: refA.pitch,
+            userPitch: userA.pitch
+          };
+        }
+
         const envRes = dtwAlign(refA.env, userA.env, false);
         const pitchRes = dtwAlign(refA.pitch, userA.pitch, true);
-        const rhythmScore = envRes ? envRes.score : null;
-        const pitchScore = pitchRes ? pitchRes.score : null;
-        let overall = rhythmScore || 0;
-        if (pitchScore !== null && rhythmScore !== null) overall = Math.round(rhythmScore * 0.45 + pitchScore * 0.55);
-        else if (pitchScore !== null) overall = pitchScore;
+        let rhythmScore = envRes ? envRes.score : 0;
+        let pitchScore = pitchRes ? pitchRes.score : null;
+
+        // Gate 2: Completeness penalty ONLY when speaking way shorter than reference (< 55%)
+        // Normal slower/faster speaking (0.55x - 1.8x) gets zero duration penalty!
+        const durRatio = userA.activeDurSec / Math.max(0.4, refA.activeDurSec);
+        const tooShort = durRatio < 0.55;
+        const completeness = tooShort ? Math.max(0.15, durRatio / 0.55) : 1.0;
+
+        let overall = rhythmScore;
+        if (pitchScore !== null) overall = Math.round(rhythmScore * 0.45 + pitchScore * 0.55);
+        overall = Math.round(overall * completeness);
+        rhythmScore = Math.round(rhythmScore * completeness);
+        if (pitchScore !== null) pitchScore = Math.round(pitchScore * completeness);
 
         return {
+          noSpeech: false,
+          tooShort,
+          durRatioPct: Math.round(durRatio * 100),
           overall,
-          rhythmScore: rhythmScore ?? overall,
+          rhythmScore,
           pitchScore,
           trimmedStartSec: userA.trimmedStartSec,
           trimmedEndSec: userA.trimmedEndSec,
@@ -751,13 +791,16 @@
       let scoreBadge = "";
       if (rec.analyzing) {
         scoreBadge = `<span class="px-2 py-1 rounded-lg bg-stone-100 text-stone-500 text-[10px]">正在自动裁除开口前杂音并计算重合度…</span>`;
+      } else if (an && an.noSpeech) {
+        scoreBadge = `<span class="px-2.5 py-1 rounded-lg border bg-rose-50 border-rose-300 text-rose-800 text-[11px] font-semibold">未检测到有效人声（0分）· 请靠近麦克风重试</span>`;
       } else if (an) {
         const cls = an.overall >= 78 ? "bg-emerald-50 border-emerald-300 text-emerald-800"
                   : an.overall >= 55 ? "bg-amber-50 border-amber-300 text-amber-800"
                   : "bg-rose-50 border-rose-300 text-rose-800";
+        const shortNote = an.tooShort ? `<span class="text-[10px] opacity-90">（仅读了原句 ${an.durRatioPct}%）</span>` : "";
         scoreBadge = `
           <button data-chart-toggle="${rk}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition ${cls}">
-            <span>波形形状相似度 <strong>${an.overall}分</strong></span>
+            <span>波形形状相似度 <strong>${an.overall}分</strong>${shortNote}</span>
             <span class="text-[10px] opacity-80">${openChart ? "收起波形 ▲" : "点击看波形 ▼"}</span>
           </button>`;
       }
@@ -796,8 +839,9 @@
           <div class="pt-1 border-t border-stone-200/80 space-y-1.5">
             <div class="text-[11px] font-medium text-stone-600">逐字比对（点输入框 → 切日语语音输入后点「比对」）</div>
             <div class="flex gap-1.5">
-              <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="手机日文语音输入粘贴后点「比对」" class="flex-1 px-2 py-1 rounded border bg-white font-jp" />
-              <button data-cmp="${rk}" class="px-2.5 py-1 rounded bg-[#c8102e] text-white">比对</button>
+              <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="手机日文语音输入粘贴后点「比对」" class="flex-1 min-w-0 px-2 py-1 rounded border bg-white font-jp" />
+              <button data-clr="${rk}" class="px-2 py-1 rounded bg-white border border-stone-300 text-stone-600 hover:bg-stone-100 shrink-0" title="一键清空重读">清除</button>
+              <button data-cmp="${rk}" class="px-2.5 py-1 rounded bg-[#c8102e] text-white shrink-0">比对</button>
             </div>
             ${diff ? `
               <div class="p-2 rounded bg-white border font-jp space-y-1">
@@ -831,6 +875,13 @@
         const inp = container.querySelector(`[data-inp="${k}"]`);
         state.recordings[k].transcript = inp ? inp.value.trim() : "";
         renderAll();
+      });
+      container.querySelectorAll("[data-clr]").forEach(b => b.onclick = () => {
+        const k = b.dataset.clr;
+        state.recordings[k].transcript = "";
+        renderAll();
+        const nextInp = document.querySelector(`[data-inp="${k}"]`);
+        if (nextInp) nextInp.focus();
       });
       container.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => {
         toggleFav(b.dataset.favItem, Number(b.dataset.favIdx));
