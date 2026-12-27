@@ -843,7 +843,7 @@
       if (m) {
         try { return JSON.parse(m[0]); } catch (_) {}
       }
-      return { transcript: cleaned, feedback: "" };
+      return { transcript: cleaned, refReading: "", feedback: "" };
     }
 
     async function runAiTranscribe(recKey, item, idx) {
@@ -856,11 +856,13 @@
       rec.aiStatus = "loading";
       rec.aiError = "";
       rec.aiFeedback = "";
+      rec.refReading = "";
       renderAll();
 
       try {
         const payload = await prepareAudioForAi(rec.blob, rec.analysis);
         let transcript = "";
+        let refReading = "";
         let feedback = "";
 
         if (aiCfg.provider === "openai_asr") {
@@ -890,15 +892,17 @@
           const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
           const base64 = arrayBufferToBase64(await payload.blob.arrayBuffer());
           const fbRule = aiCfg.withFeedback
-            ? `2) feedback には、中国語最大3行で、高低音调・长音・促音（っ）・拨音（ん）・漏读・停顿の中で最も改善すべき点を具体的に書いてください（十分自然なら簡潔に褒める）。`
-            : `2) feedback は空文字 "" にしてください。`;
+            ? `3) feedback：必须使用【简体中文】来解释哪里读错了、怎么改（最多3条）。可以引用具体的日语假名、单词、长音「う/ー」、促音「っ」、拨音「ん」或音调高低，但所有说明、评价和建议的句子必须是中文，禁止用日语整句解释。如果读得已经很自然，用简短中文肯定即可。`
+            : `3) feedback：请返回空字符串 ""。`;
           const prompt = [
-            "あなたは日本語の発音・文字起こしアシスタントです。添付された学習者の音声を聞き、以下をJSONのみ（マークダウン不要）で返してください。",
-            "1) transcript には、参考文を絶対にコピーせず、**実際に聞こえた日本語だけ**を忠実に書き起こしてください（抜け・言い間違い・言い淀みもそのまま反映）。無音や雑音のみなら空文字 \"\"。",
+            "你是一位面向中国学习者的日语口语纠音老师。请听附件中的学习者录音，严格按以下JSON字段顺序输出纯JSON（不要加markdown代码块）：",
+            "1) transcript：先听音频再写。只用【纯平假名】如实转写你实际听到的发音（禁止使用汉字，不要把参考句抄进来；若漏读、长音读短、促音缺失、清浊音读偏、停顿卡顿，都要如实保留在假名里）。若完全无人声则填 \"\"。",
+            "2) refReading：把下面「参考日文」完整转成标准【纯平假名读音】（不含汉字、数字也转成读音，例如 1枚→いちまい；外来语可写成平假名并保留长音符ー，如 カード→かーど）。",
             fbRule,
-            `参考文（比較用・コピー禁止）：${s.ja}`,
+            `参考日文（仅用于对照发音与生成 refReading，严禁抄入 transcript）：${s.ja}`,
             `参考中文：${s.zh}`,
-            `出力形式：{"transcript":"...","feedback":"..."}`
+            `参考音调标记（如有）：${s.pitch || "无"}`,
+            `输出示例：{"transcript":"ごちゅもんはおきまりでしょうが","refReading":"ごちゅうもんはおきまりでしょうか","feedback":"1. 长音偏短：「ご注文」读成了「ちゅ」，需要把「ちゅう」拉长到两拍。\\n2. 句尾清浊：「でしょうか」听起来偏浊像「でしょうが」，「か」保持清音。\\n3. 整体语气不错，注意「でしょ＼う」这里的降调更干脆些。"}`
           ].join("\n");
 
           const resp = await fetch(url, {
@@ -927,11 +931,13 @@
             .map(p => p.text || "").join("").trim();
           const parsed = parseAiJson(textPart);
           transcript = String(parsed.transcript || "").trim();
+          refReading = String(parsed.refReading || "").trim();
           feedback = aiCfg.withFeedback ? String(parsed.feedback || "").trim() : "";
         }
 
         if (state.recordings[recKey] !== rec) return;
         rec.transcript = transcript;
+        rec.refReading = refReading;
         rec.aiFeedback = feedback;
         rec.aiStatus = "done";
         rec.aiError = "";
@@ -964,6 +970,7 @@
             duration: Math.max(0.4, (Date.now()-t0)/1000),
             mode,
             transcript: "",
+            refReading: "",
             analysis: null,
             analyzing: true,
             aiStatus: "idle",
@@ -1012,22 +1019,55 @@
       }
     }
 
-    function diffChars(refRaw, hypRaw) {
-      const norm = s => String(s||"").replace(/[「」『』、。！？・（）(),.!?\s　“”"'’：:；;〜~…―]/g, "").trim();
-      const a = [...norm(refRaw)], b = [...norm(hypRaw)];
+    function diffChars(refRaw, hypRaw, opts = {}) {
+      const stripPunct = s => String(s||"").replace(/[「」『』、。！？・（）(),.!?\s　“”"'’：:；;〜~…―^_＼\\]/g, "").trim();
+      const hasKanji = s => /[\u4e00-\u9faf\u3400-\u4dbf々]/.test(String(s||""));
+      const toHira = s => stripPunct(s).replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+
+      const hypClean = stripPunct(hypRaw);
+      if (!hypClean) return null;
+
+      let refTarget = stripPunct(refRaw);
+      let hypTarget = hypClean;
+      let isReadingMode = false;
+
+      if (!hasKanji(hypClean)) {
+        const aiRef = stripPunct(opts.refReading || "");
+        const pitchRef = stripPunct(opts.refPitch || "");
+        if (aiRef && !hasKanji(aiRef)) {
+          refTarget = toHira(aiRef);
+          hypTarget = toHira(hypClean);
+          isReadingMode = true;
+        } else if (pitchRef && !hasKanji(pitchRef)) {
+          refTarget = toHira(pitchRef);
+          hypTarget = toHira(hypClean);
+          isReadingMode = true;
+        }
+      }
+
+      const a = [...refTarget], b = [...hypTarget];
       if (!a.length || !b.length) return null;
+
+      const eq = (x, y) => {
+        if (x === y) return true;
+        if (!isReadingMode) return false;
+        return (x === "わ" && y === "は") || (x === "は" && y === "わ")
+            || (x === "え" && y === "へ") || (x === "へ" && y === "え")
+            || (x === "お" && y === "を") || (x === "を" && y === "お");
+      };
+
       const m = a.length, n = b.length;
       const dp = Array.from({length:m+1}, () => new Uint16Array(n+1));
-      for (let i=m-1;i>=0;i--) for (let j=n-1;j>=0;j--) dp[i][j] = a[i]===b[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+      for (let i=m-1;i>=0;i--) for (let j=n-1;j>=0;j--) dp[i][j] = eq(a[i], b[j]) ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
       let i=0, j=0, rh=[], hh=[];
       while (i<m && j<n) {
-        if (a[i]===b[j]) { rh.push(`<span class="text-emerald-700">${escapeHtml(a[i])}</span>`); hh.push(`<span class="text-emerald-700">${escapeHtml(b[j])}</span>`); i++; j++; }
+        if (eq(a[i], b[j])) { rh.push(`<span class="text-emerald-700">${escapeHtml(a[i])}</span>`); hh.push(`<span class="text-emerald-700">${escapeHtml(b[j])}</span>`); i++; j++; }
         else if (dp[i+1][j] >= dp[i][j+1]) { rh.push(`<span class="bg-rose-100 text-rose-700 rounded px-0.5 line-through">${escapeHtml(a[i])}</span>`); i++; }
         else { hh.push(`<span class="bg-amber-100 text-amber-800 rounded px-0.5">${escapeHtml(b[j])}</span>`); j++; }
       }
       while (i<m) { rh.push(`<span class="bg-rose-100 text-rose-700 rounded px-0.5 line-through">${escapeHtml(a[i])}</span>`); i++; }
       while (j<n) { hh.push(`<span class="bg-amber-100 text-amber-800 rounded px-0.5">${escapeHtml(b[j])}</span>`); j++; }
-      return { score: Math.round((dp[0][0]/Math.max(m,n))*100), refHtml: rh.join(""), hypHtml: hh.join("") };
+      return { score: Math.round((dp[0][0]/Math.max(m,n))*100), refHtml: rh.join(""), hypHtml: hh.join(""), isReadingMode };
     }
 
     function getPaceSummary(refDur, userDur) {
@@ -1047,7 +1087,7 @@
       const activeDur = an ? an.activeDurSec : rec.duration;
       const refDur = an ? an.refDurSec : Math.max(0.5, s.end - s.start);
       const pace = getPaceSummary(refDur, activeDur);
-      const diff = rec.transcript ? diffChars(s.ja, rec.transcript) : null;
+      const diff = rec.transcript ? diffChars(s.ja, rec.transcript, { refPitch: s.pitch, refReading: rec.refReading }) : null;
       const openChart = !!state.ui.chartOpen[rk];
       const metric = state.ui.chartMetric[rk] || "pitch";
 
@@ -1116,9 +1156,9 @@
             </div>
             ${diff ? `
               <div class="p-2 rounded bg-white border font-jp space-y-1">
-                <div class="flex justify-between text-[10px] text-stone-500"><span>绿=命中 / 红=漏读 / 橙=多读或误识</span><strong class="text-xs text-stone-900">匹配度 ${diff.score}%</strong></div>
-                <div><span class="text-[10px] text-stone-400 mr-1">原</span>${diff.refHtml}</div>
-                <div><span class="text-[10px] text-stone-400 mr-1">读</span>${diff.hypHtml}</div>
+                <div class="flex justify-between gap-2 text-[10px] text-stone-500"><span>${diff.isReadingMode ? "按假名读音比对 · 绿=命中 / 红=漏读或偏读 / 橙=多读或误读" : "绿=命中 / 红=漏读 / 橙=多读或误识"}</span><strong class="text-xs text-stone-900 shrink-0">匹配度 ${diff.score}%</strong></div>
+                <div><span class="text-[10px] text-stone-400 mr-1">${diff.isReadingMode ? "原音" : "原"}</span>${diff.refHtml}</div>
+                <div><span class="text-[10px] text-stone-400 mr-1">${diff.isReadingMode ? "实读" : "读"}</span>${diff.hypHtml}</div>
               </div>
             ` : ""}
             ${rec.aiFeedback ? `
