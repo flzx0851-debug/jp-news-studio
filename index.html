@@ -27,23 +27,24 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#c8102e] text-white flex items-center justify-center font-bold text-xs sm:text-sm">N2</div>
-        <div class="hidden sm:block min-w-0">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2">
+      <div class="hidden sm:flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-[#c8102e] text-white flex items-center justify-center font-bold text-sm">N2</div>
+        <div class="min-w-0">
           <div class="font-bold text-sm text-stone-900 truncate">日本語口語＆N2聴解スタジオ</div>
           <div class="text-[11px] text-stone-500">60天 × 每日5篇｜音调/节奏自动分析</div>
         </div>
       </div>
-      <nav class="flex items-center gap-0.5 sm:gap-1 bg-stone-100 p-1 rounded-xl shrink-0 overflow-x-auto">
+      <nav class="flex items-center gap-0.5 sm:gap-1 bg-stone-100 p-1 rounded-xl shrink-0">
         <button data-tab="studio" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">工作台</button>
         <button data-tab="favs" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">收藏<span id="nav-fav-count" class="ml-0.5 text-[10px]"></span></button>
         <button data-tab="list" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">60天</button>
         <button data-tab="resources" class="tab-btn px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap">资源</button>
       </nav>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <select id="profile-select" title="切换学习者（各自独立保存进度与收藏）" class="px-2 py-1 rounded-lg bg-stone-50 border border-stone-200 text-[11px] font-semibold text-stone-800 max-w-[84px]"></select>
-        <button id="btn-profile-edit" title="新增或重命名学习者" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-xs font-bold">+</button>
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <select id="profile-select" title="切换学习者（各自独立保存进度与收藏）" class="px-1.5 sm:px-2 py-1 rounded-lg bg-stone-50 border border-stone-200 text-[11px] font-semibold text-stone-800 max-w-[68px] sm:max-w-[84px]"></select>
+        <button id="btn-profile-edit" title="新增或重命名学习者" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center text-xs font-bold">+</button>
+        <button id="btn-ai-settings" title="AI 自动转写与纠音设置（只读一遍同时评分+比对）" class="h-6 sm:h-7 px-1.5 sm:px-2 rounded-lg bg-stone-100 hover:bg-stone-200 border border-stone-200 text-[10px] font-semibold text-stone-700 inline-flex items-center gap-1 shrink-0"><span id="ai-status-dot" class="w-1.5 h-1.5 rounded-full bg-stone-300"></span>AI</button>
         <span id="header-progress" class="hidden lg:inline-block px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium">加载中…</span>
       </div>
     </div>
@@ -114,6 +115,52 @@
       <button id="btn-profile-close" class="w-full py-1.5 rounded-xl border border-stone-200 text-xs text-stone-600 hover:bg-stone-50">关闭</button>
     </div>
   </div>
+  <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-sm p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="space-y-0.5">
+        <div class="text-sm font-bold text-stone-900">单次录音自动转写 &amp; 纠音（可选）</div>
+        <p class="text-[11px] text-stone-500">开启后每句<strong>只读一遍</strong>，录完同时给出本地波形评分 + 自动填入逐字比对。</p>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div class="space-y-1">
+          <label class="text-[11px] font-medium text-stone-600">接口类型</label>
+          <select id="ai-provider" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs">
+            <option value="gemini">Gemini API（推荐：转写 + 音调/长音/促音纠错）</option>
+            <option value="openai_asr">兼容 Whisper 接口（硅基流动 / Groq / OpenAI）</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-medium text-stone-600">API Key</label>
+          <div class="flex gap-1.5">
+            <input id="ai-api-key" type="password" autocomplete="off" placeholder="粘贴你的 API Key" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+            <button id="btn-ai-toggle-key" type="button" class="px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-[11px] text-stone-600 shrink-0">显示</button>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-medium text-stone-600">模型名（可按需修改）</label>
+          <input id="ai-model" type="text" placeholder="gemini-3.5-flash-lite" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-mono" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-medium text-stone-600">Base URL（留空使用官方默认，国内可填兼容/代理地址）</label>
+          <input id="ai-base-url" type="url" placeholder="https://generativelanguage.googleapis.com" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-mono" />
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-stone-700 cursor-pointer pt-0.5">
+          <input id="ai-auto-run" type="checkbox" class="rounded border-stone-300 accent-[#c8102e]" />
+          <span>录完自动转写并填入「逐字比对」（静音自动跳过省额度）</span>
+        </label>
+        <label id="ai-feedback-wrap" class="flex items-center gap-2 text-[11px] text-stone-700 cursor-pointer">
+          <input id="ai-with-feedback" type="checkbox" class="rounded border-stone-300 accent-[#c8102e]" />
+          <span>同时生成音调 / 长音 / 促音 / 停顿简短点评（Gemini）</span>
+        </label>
+      </div>
+      <p class="text-[10px] text-stone-500 leading-relaxed bg-stone-50 border border-stone-200 rounded-xl p-2.5">隐私说明：密钥仅保存在当前设备浏览器的 localStorage（与学习者进度分开存放），录音转为轻量 16kHz WAV 后直连你填写的 API，不经过任何第三方后端。不填 Key 也可正常使用本地波形评分与手动逐字比对。</p>
+      <div class="flex gap-2">
+        <button id="btn-ai-save" type="button" class="flex-1 py-2 rounded-xl bg-[#c8102e] text-white text-xs font-semibold hover:bg-rose-700">保存设置</button>
+        <button id="btn-ai-clear" type="button" class="px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs text-stone-600 hover:bg-stone-50">清除 Key</button>
+      </div>
+      <button id="btn-ai-close" type="button" class="w-full py-1.5 rounded-xl border border-stone-200 text-xs text-stone-600 hover:bg-stone-50">关闭</button>
+    </div>
+  </div>
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <script>
@@ -143,6 +190,40 @@
     const LEGACY_FAV_KEY = "jp_speaking_60d_favs_v1";
     const PROFILES_KEY = "jp_speaking_60d_profiles_v1";
     const ACTIVE_PROFILE_KEY = "jp_speaking_60d_active_profile_v1";
+    const AI_CFG_KEY = "jp_speaking_60d_ai_cfg_v1";
+
+    const AI_DEFAULTS = {
+      gemini: { model: "gemini-3.5-flash-lite", baseUrl: "https://generativelanguage.googleapis.com" },
+      openai_asr: { model: "whisper-1", baseUrl: "https://api.openai.com/v1" }
+    };
+    function loadAiCfg() {
+      let c = {};
+      try { c = JSON.parse(localStorage.getItem(AI_CFG_KEY) || "{}"); } catch (_) {}
+      const provider = c.provider === "openai_asr" ? "openai_asr" : "gemini";
+      return {
+        provider,
+        apiKey: typeof c.apiKey === "string" ? c.apiKey.trim() : "",
+        model: typeof c.model === "string" && c.model.trim() ? c.model.trim() : AI_DEFAULTS[provider].model,
+        baseUrl: typeof c.baseUrl === "string" ? c.baseUrl.trim() : "",
+        autoRun: c.autoRun !== false,
+        withFeedback: c.withFeedback !== false
+      };
+    }
+    let aiCfg = loadAiCfg();
+    function saveAiCfg(next) {
+      aiCfg = next;
+      try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg)); } catch (_) {}
+      updateAiHeaderBadge();
+    }
+    function isAiReady() { return !!(aiCfg.apiKey && aiCfg.apiKey.trim()); }
+    function updateAiHeaderBadge() {
+      const btn = document.getElementById("btn-ai-settings");
+      const dot = document.getElementById("ai-status-dot");
+      if (!btn || !dot) return;
+      const ready = isAiReady();
+      dot.className = `w-1.5 h-1.5 rounded-full ${ready && aiCfg.autoRun ? "bg-emerald-500" : (ready ? "bg-amber-400" : "bg-stone-300")}`;
+      btn.className = `h-6 sm:h-7 px-1.5 sm:px-2 rounded-lg border text-[10px] font-semibold inline-flex items-center gap-1 shrink-0 ${ready ? "bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100" : "bg-stone-100 border-stone-200 text-stone-700 hover:bg-stone-200"}`;
+    }
 
     let profiles = [];
     try { profiles = JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]"); } catch (_) {}
@@ -690,6 +771,180 @@
       if (mainAudio.readyState >= 1) go(); else { mainAudio.addEventListener("loadedmetadata", go, { once: true }); mainAudio.load(); }
     }
 
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function encodeMonoWav16k(samples, srcRate) {
+      const targetRate = 16000;
+      const ratio = srcRate / targetRate;
+      const outLen = Math.max(1, Math.floor(samples.length / ratio));
+      const ab = new ArrayBuffer(44 + outLen * 2);
+      const dv = new DataView(ab);
+      const ws = (off, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i)); };
+      ws(0, "RIFF");
+      dv.setUint32(4, 36 + outLen * 2, true);
+      ws(8, "WAVE");
+      ws(12, "fmt ");
+      dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true); // PCM
+      dv.setUint16(22, 1, true); // mono
+      dv.setUint32(24, targetRate, true);
+      dv.setUint32(28, targetRate * 2, true);
+      dv.setUint16(32, 2, true);
+      dv.setUint16(34, 16, true);
+      ws(36, "data");
+      dv.setUint32(40, outLen * 2, true);
+      let pos = 44;
+      for (let i = 0; i < outLen; i++) {
+        const srcPos = i * ratio;
+        const i0 = Math.min(samples.length - 1, Math.floor(srcPos));
+        const i1 = Math.min(samples.length - 1, i0 + 1);
+        const frac = srcPos - i0;
+        const v = Math.max(-1, Math.min(1, samples[i0] + (samples[i1] - samples[i0]) * frac));
+        dv.setInt16(pos, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+        pos += 2;
+      }
+      return new Blob([ab], { type: "audio/wav" });
+    }
+
+    async function prepareAudioForAi(blob, analysis) {
+      try {
+        const ctx = getAudioCtx();
+        const ab = await blob.arrayBuffer();
+        const buf = await ctx.decodeAudioData(ab);
+        const ch = buf.getChannelData(0);
+        const totalDur = ch.length / buf.sampleRate;
+        let sSec = 0, eSec = totalDur;
+        if (analysis && !analysis.noSpeech && totalDur > 0.8) {
+          sSec = Math.max(0, (analysis.trimmedStartSec || 0) - 0.18);
+          eSec = Math.min(totalDur, totalDur - (analysis.trimmedEndSec || 0) + 0.18);
+          if (eSec - sSec < 0.35) { sSec = 0; eSec = totalDur; }
+        }
+        const slice = ch.subarray(Math.floor(sSec * buf.sampleRate), Math.min(ch.length, Math.ceil(eSec * buf.sampleRate)));
+        return { blob: encodeMonoWav16k(slice, buf.sampleRate), mime: "audio/wav", ext: "wav" };
+      } catch (_) {
+        const mime = (blob.type || "audio/webm").split(";")[0].trim() || "audio/webm";
+        const ext = mime.includes("mp4") || mime.includes("m4a") ? "m4a" : (mime.includes("ogg") ? "ogg" : "webm");
+        return { blob, mime, ext };
+      }
+    }
+
+    function parseAiJson(rawText) {
+      const cleaned = String(rawText || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      try { return JSON.parse(cleaned); } catch (_) {}
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      if (m) {
+        try { return JSON.parse(m[0]); } catch (_) {}
+      }
+      return { transcript: cleaned, feedback: "" };
+    }
+
+    async function runAiTranscribe(recKey, item, idx) {
+      const rec = state.recordings[recKey];
+      if (!rec || !rec.blob) return;
+      if (!isAiReady()) { showToast("请先点击右上角「AI」配置 API Key"); return; }
+      const s = item && item.sentences && item.sentences[idx];
+      if (!s) return;
+
+      rec.aiStatus = "loading";
+      rec.aiError = "";
+      rec.aiFeedback = "";
+      renderAll();
+
+      try {
+        const payload = await prepareAudioForAi(rec.blob, rec.analysis);
+        let transcript = "";
+        let feedback = "";
+
+        if (aiCfg.provider === "openai_asr") {
+          let base = (aiCfg.baseUrl || AI_DEFAULTS.openai_asr.baseUrl).trim().replace(/\/+$/, "");
+          if (!/\/v\d+$/i.test(base) && !/\/audio\/transcriptions$/i.test(base)) {
+            if (/^https:\/\/api\.openai\.com$/i.test(base)) base += "/v1";
+          }
+          const url = /\/audio\/transcriptions$/i.test(base) ? base : `${base}/audio/transcriptions`;
+          const fd = new FormData();
+          fd.append("file", new File([payload.blob], `rec.${payload.ext}`, { type: payload.mime }));
+          fd.append("model", aiCfg.model || AI_DEFAULTS.openai_asr.model);
+          fd.append("language", "ja");
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${aiCfg.apiKey}` },
+            body: fd
+          });
+          if (!resp.ok) {
+            const errTxt = (await resp.text()).slice(0, 180);
+            throw new Error(`HTTP ${resp.status}：${errTxt || "转写接口返回错误"}`);
+          }
+          const data = await resp.json();
+          transcript = String(data.text || "").trim();
+        } else {
+          const base = (aiCfg.baseUrl || AI_DEFAULTS.gemini.baseUrl).trim().replace(/\/+$/, "");
+          const model = (aiCfg.model || AI_DEFAULTS.gemini.model).trim();
+          const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+          const base64 = arrayBufferToBase64(await payload.blob.arrayBuffer());
+          const fbRule = aiCfg.withFeedback
+            ? `2) feedback には、中国語最大3行で、高低音调・长音・促音（っ）・拨音（ん）・漏读・停顿の中で最も改善すべき点を具体的に書いてください（十分自然なら簡潔に褒める）。`
+            : `2) feedback は空文字 "" にしてください。`;
+          const prompt = [
+            "あなたは日本語の発音・文字起こしアシスタントです。添付された学習者の音声を聞き、以下をJSONのみ（マークダウン不要）で返してください。",
+            "1) transcript には、参考文を絶対にコピーせず、**実際に聞こえた日本語だけ**を忠実に書き起こしてください（抜け・言い間違い・言い淀みもそのまま反映）。無音や雑音のみなら空文字 \"\"。",
+            fbRule,
+            `参考文（比較用・コピー禁止）：${s.ja}`,
+            `参考中文：${s.zh}`,
+            `出力形式：{"transcript":"...","feedback":"..."}`
+          ].join("\n");
+
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": aiCfg.apiKey },
+            body: JSON.stringify({
+              contents: [{
+                role: "user",
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: payload.mime, data: base64 } }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.1,
+                responseMimeType: "application/json"
+              }
+            })
+          });
+          if (!resp.ok) {
+            const errTxt = (await resp.text()).slice(0, 200);
+            throw new Error(`HTTP ${resp.status}：${errTxt || "Gemini API 返回错误"}`);
+          }
+          const data = await resp.json();
+          const textPart = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+            .map(p => p.text || "").join("").trim();
+          const parsed = parseAiJson(textPart);
+          transcript = String(parsed.transcript || "").trim();
+          feedback = aiCfg.withFeedback ? String(parsed.feedback || "").trim() : "";
+        }
+
+        if (state.recordings[recKey] !== rec) return;
+        rec.transcript = transcript;
+        rec.aiFeedback = feedback;
+        rec.aiStatus = "done";
+        rec.aiError = "";
+        renderAll();
+      } catch (e) {
+        if (state.recordings[recKey] !== rec) return;
+        rec.aiStatus = "error";
+        const msg = e && e.message ? e.message : "网络异常或接口被拦截";
+        rec.aiError = msg.length > 120 ? msg.slice(0, 120) + "…" : msg;
+        renderAll();
+      }
+    }
+
     async function toggleRec(recKey, mode, item, idx) {
       if (state.activeRecKey === recKey) { if (state.mediaRecorder) state.mediaRecorder.stop(); return; }
       if (state.activeRecKey && state.mediaRecorder) state.mediaRecorder.stop();
@@ -703,29 +958,37 @@
         mr.onstop = async () => {
           stream.getTracks().forEach(t => t.stop()); clearInterval(state.recTimerInterval);
           const blob = new Blob(state.mediaChunks, { type: mr.mimeType || "audio/webm" });
-          const prev = state.recordings[recKey] || {};
-          state.recordings[recKey] = {
+          const recObj = {
             url: URL.createObjectURL(blob),
             blob,
             duration: Math.max(0.4, (Date.now()-t0)/1000),
             mode,
-            transcript: prev.transcript || "",
+            transcript: "",
             analysis: null,
-            analyzing: true
+            analyzing: true,
+            aiStatus: "idle",
+            aiFeedback: "",
+            aiError: ""
           };
+          state.recordings[recKey] = recObj;
           state.ui.retellRevealed[recKey] = true;
           state.activeRecKey = null; state.activeRecMode = null;
           renderAll();
 
+          let analysis = null;
           if (item && item.audioReady) {
-            const analysis = await computeOverlapAnalysis(item, idx, blob);
-            if (state.recordings[recKey]) {
-              state.recordings[recKey].analysis = analysis;
-              state.recordings[recKey].analyzing = false;
-              renderAll();
-            }
+            analysis = await computeOverlapAnalysis(item, idx, blob);
+          }
+          if (state.recordings[recKey] !== recObj) return;
+          recObj.analysis = analysis;
+          recObj.analyzing = false;
+
+          const shouldAi = isAiReady() && aiCfg.autoRun && !(analysis && analysis.noSpeech);
+          if (shouldAi) {
+            recObj.aiStatus = "loading";
+            renderAll();
+            await runAiTranscribe(recKey, item, idx);
           } else {
-            state.recordings[recKey].analyzing = false;
             renderAll();
           }
         };
@@ -837,9 +1100,17 @@
             </div>
           ` : ""}
           <div class="pt-1 border-t border-stone-200/80 space-y-1.5">
-            <div class="text-[11px] font-medium text-stone-600">逐字比对（点输入框 → 切日语语音输入后点「比对」）</div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="text-[11px] font-medium text-stone-600">${isAiReady() && aiCfg.autoRun ? "逐字比对（录完自动转写填入 · 可改后点「比对」）" : "逐字比对（点输入框 → 切日语语音输入后点「比对」）"}</div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${isAiReady() && rec.blob && !(an && an.noSpeech) && rec.aiStatus !== "loading" ? `<button data-ai-retry="${rk}" class="px-1.5 py-0.5 rounded bg-white border border-stone-300 text-[10px] text-stone-700 hover:bg-stone-100">${rec.aiStatus==="done"?"重新转写":"AI转写"}</button>` : ""}
+                <button data-ai-open="1" class="px-1.5 py-0.5 rounded border text-[10px] ${isAiReady()?"bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100":"bg-rose-50 border-rose-200 text-[#c8102e] hover:bg-rose-100 font-medium"}">${isAiReady()?"AI 设置":"开启只读一遍"}</button>
+              </div>
+            </div>
+            ${rec.aiStatus === "loading" ? `<div class="px-2.5 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-500 rec-dot shrink-0"></span><span>正在从本次录音自动转写并比对…</span></div>` : ""}
+            ${rec.aiStatus === "error" ? `<div class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[10px] flex flex-wrap items-center justify-between gap-1.5"><span>自动转写失败：${escapeHtml(rec.aiError || "请检查网络或 API Key")}</span><span class="flex gap-1.5 shrink-0"><button data-ai-retry="${rk}" class="underline font-semibold">重试</button><button data-ai-open="1" class="underline">检查设置</button></span></div>` : ""}
             <div class="flex gap-1.5">
-              <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="手机日文语音输入粘贴后点「比对」" class="flex-1 min-w-0 px-2 py-1 rounded border bg-white font-jp" />
+              <input data-inp="${rk}" value="${escapeHtml(rec.transcript||"")}" placeholder="${isAiReady()?"录完自动填入，也可手动编辑后点「比对」":"手机日文语音输入粘贴后点「比对」"}" class="flex-1 min-w-0 px-2 py-1 rounded border bg-white font-jp" />
               <button data-clr="${rk}" class="px-2 py-1 rounded bg-white border border-stone-300 text-stone-600 hover:bg-stone-100 shrink-0" title="一键清空重读">清除</button>
               <button data-cmp="${rk}" class="px-2.5 py-1 rounded bg-[#c8102e] text-white shrink-0">比对</button>
             </div>
@@ -848,6 +1119,11 @@
                 <div class="flex justify-between text-[10px] text-stone-500"><span>绿=命中 / 红=漏读 / 橙=多读或误识</span><strong class="text-xs text-stone-900">匹配度 ${diff.score}%</strong></div>
                 <div><span class="text-[10px] text-stone-400 mr-1">原</span>${diff.refHtml}</div>
                 <div><span class="text-[10px] text-stone-400 mr-1">读</span>${diff.hypHtml}</div>
+              </div>
+            ` : ""}
+            ${rec.aiFeedback ? `
+              <div class="p-2 rounded-lg bg-indigo-50/70 border border-indigo-200 text-indigo-950 text-[11px] leading-relaxed whitespace-pre-line">
+                <div class="text-[10px] font-bold text-indigo-700 mb-0.5">AI 纠音建议（音调 / 长音 / 促音 / 停顿）</div>${escapeHtml(rec.aiFeedback)}
               </div>
             ` : ""}
           </div>
@@ -879,10 +1155,18 @@
       container.querySelectorAll("[data-clr]").forEach(b => b.onclick = () => {
         const k = b.dataset.clr;
         state.recordings[k].transcript = "";
+        state.recordings[k].aiFeedback = "";
+        if (state.recordings[k].aiStatus !== "loading") state.recordings[k].aiStatus = "idle";
         renderAll();
         const nextInp = document.querySelector(`[data-inp="${k}"]`);
         if (nextInp) nextInp.focus();
       });
+      container.querySelectorAll("[data-ai-retry]").forEach(b => b.onclick = () => {
+        const rk = b.dataset.aiRetry;
+        const [iid, idxStr] = rk.split(":s:");
+        runAiTranscribe(rk, getItem(iid), Number(idxStr));
+      });
+      container.querySelectorAll("[data-ai-open]").forEach(b => b.onclick = () => openAiModal());
       container.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => {
         toggleFav(b.dataset.favItem, Number(b.dataset.favIdx));
       });
@@ -1224,6 +1508,34 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function openAiModal() {
+      const m = document.getElementById("ai-modal");
+      if (!m) return;
+      const provSel = document.getElementById("ai-provider");
+      const keyInp = document.getElementById("ai-api-key");
+      const modelInp = document.getElementById("ai-model");
+      const urlInp = document.getElementById("ai-base-url");
+      const autoChk = document.getElementById("ai-auto-run");
+      const fbChk = document.getElementById("ai-with-feedback");
+      const fbWrap = document.getElementById("ai-feedback-wrap");
+      const applyProvUI = () => {
+        const p = provSel.value === "openai_asr" ? "openai_asr" : "gemini";
+        modelInp.placeholder = AI_DEFAULTS[p].model;
+        urlInp.placeholder = AI_DEFAULTS[p].baseUrl;
+        fbWrap.classList.toggle("hidden", p !== "gemini");
+      };
+      provSel.value = aiCfg.provider;
+      keyInp.value = aiCfg.apiKey;
+      keyInp.type = "password";
+      document.getElementById("btn-ai-toggle-key").textContent = "显示";
+      modelInp.value = aiCfg.model;
+      urlInp.value = aiCfg.baseUrl;
+      autoChk.checked = aiCfg.autoRun;
+      fbChk.checked = aiCfg.withFeedback;
+      applyProvUI();
+      m.classList.remove("hidden");
+    }
+
     async function boot() {
       try {
         const res = await fetch("./lessons.json?v=" + Date.now());
@@ -1233,7 +1545,7 @@
         return;
       }
       state.selectedId = ITEMS[0].id;
-      renderProfileSelect(); populateDays(); renderHeader();
+      renderProfileSelect(); updateAiHeaderBadge(); populateDays(); renderHeader();
       document.getElementById("profile-select").onchange = e => switchProfile(e.target.value);
       const modal = document.getElementById("profile-modal");
       const nameInp = document.getElementById("profile-name-input");
@@ -1262,6 +1574,53 @@
         renderProfileSelect();
         modal.classList.add("hidden");
         showToast(`已重命名为「${name}」`);
+      };
+      const aiModal = document.getElementById("ai-modal");
+      const aiProv = document.getElementById("ai-provider");
+      const aiKey = document.getElementById("ai-api-key");
+      const aiModel = document.getElementById("ai-model");
+      const aiUrl = document.getElementById("ai-base-url");
+      const aiAuto = document.getElementById("ai-auto-run");
+      const aiFb = document.getElementById("ai-with-feedback");
+      const aiFbWrap = document.getElementById("ai-feedback-wrap");
+      document.getElementById("btn-ai-settings").onclick = openAiModal;
+      document.getElementById("btn-ai-close").onclick = () => aiModal.classList.add("hidden");
+      aiModal.onclick = e => { if (e.target === aiModal) aiModal.classList.add("hidden"); };
+      document.getElementById("btn-ai-toggle-key").onclick = e => {
+        const show = aiKey.type === "password";
+        aiKey.type = show ? "text" : "password";
+        e.currentTarget.textContent = show ? "隐藏" : "显示";
+      };
+      aiProv.onchange = () => {
+        const p = aiProv.value === "openai_asr" ? "openai_asr" : "gemini";
+        const other = p === "gemini" ? "openai_asr" : "gemini";
+        if (!aiModel.value.trim() || aiModel.value.trim() === AI_DEFAULTS[other].model) {
+          aiModel.value = AI_DEFAULTS[p].model;
+        }
+        aiModel.placeholder = AI_DEFAULTS[p].model;
+        aiUrl.placeholder = AI_DEFAULTS[p].baseUrl;
+        aiFbWrap.classList.toggle("hidden", p !== "gemini");
+      };
+      document.getElementById("btn-ai-save").onclick = () => {
+        const p = aiProv.value === "openai_asr" ? "openai_asr" : "gemini";
+        saveAiCfg({
+          provider: p,
+          apiKey: aiKey.value.trim(),
+          model: aiModel.value.trim() || AI_DEFAULTS[p].model,
+          baseUrl: aiUrl.value.trim(),
+          autoRun: aiAuto.checked,
+          withFeedback: aiFb.checked
+        });
+        aiModal.classList.add("hidden");
+        renderAll();
+        showToast(isAiReady() ? (aiCfg.autoRun ? "已开启：录完一遍自动转写+比对" : "已保存 Key（可手动点「AI转写」）") : "已保存设置（未填写 Key）");
+      };
+      document.getElementById("btn-ai-clear").onclick = () => {
+        aiKey.value = "";
+        saveAiCfg({ ...aiCfg, apiKey: "" });
+        aiModal.classList.add("hidden");
+        renderAll();
+        showToast("已清除本地保存的 API Key");
       };
       document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; renderAll(); });
       document.getElementById("filter-day").onchange = e => { state.filters.day = e.target.value; renderAll(); };
